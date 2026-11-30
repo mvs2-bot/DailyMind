@@ -81,7 +81,7 @@
     .bar .head { flex: 1; min-width: 0; }
     h1 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1.15; }
     .sub { font-size: 12px; font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; text-wrap: balance; }
-    .sub time { display: block; }
+    .sub time::before { content: " · "; }
     .acts { display: flex; gap: 8px; flex: none; }
     .icon-btn { position: relative; overflow: hidden; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: var(--shadow);
       display: inline-grid; place-items: center; padding: 0; transition: background .15s; }
@@ -104,12 +104,12 @@
     .pm-sync i.pending { background: var(--warn, #ff9f0a); } .pm-sync i.error { background: var(--danger); }
     .pm-sync span { min-width: 0; }
     .pm-sync b { font-weight: 600; color: var(--ink); }
-    .pm-role { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--p1-soft); color: var(--p1); }
+    .pm-role { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--p1-soft); color: var(--p1); }
     .pm-item { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px;
       background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
     .pm-item .ic { width: 18px; height: 18px; color: var(--mute); flex: none; }
     .pm-item:hover, .pm-item:focus-visible { background: var(--hover); outline: none; }
-    .pm-item small { margin-left: auto; font-size: 11px; color: var(--mute); white-space: nowrap; }
+    .pm-item small { margin-left: auto; font-size: 12px; color: var(--mute); white-space: nowrap; }
     .pm-item.danger, .pm-item.danger .ic { color: var(--danger); }
     .pm-sep { height: 1px; margin: 4px 6px; background: var(--sep); }
 
@@ -167,7 +167,6 @@
     .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--mute); }
 
     /* TschickTracking: Anzahl 0–5 mit Farbstrich, darunter Zusatzinfos zum Aufklappen */
-    .card-head .state { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--mute); }
     .counts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 12px; }
     .counts button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 2px 10px; border: 0; border-radius: var(--radius-s); background: var(--well);
       color: var(--ink); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -263,8 +262,8 @@
     .days .dot { width: 5px; height: 5px; }
     /* Streak im Kalender (aus streak.days): Strich über der Zahl – aktiv, Freeze, repariert */
     .days button { position: relative; }
-    .days button[data-st]::before, .legend i { content: ""; height: 3px; border-radius: 2px; background: var(--star); }
-    .days button[data-st]::before { position: absolute; top: 5px; left: 34%; right: 34%; }
+    .days button[data-st]:not([data-st=""])::before, .legend i { content: ""; height: 3px; border-radius: 2px; background: var(--star); }
+    .days button[data-st]:not([data-st=""])::before { position: absolute; top: 5px; left: 34%; right: 34%; }
     .days button[data-st="frozen"]::before, .legend i.frozen { background: var(--streak-ice); }
     .days button[data-st="repaired"]::before, .legend i.repaired { background: var(--streak-repair); }
     .legend i { display: inline-block; width: 12px; }
@@ -308,13 +307,14 @@
     .stuck { max-width: 380px; margin: 0 auto; text-align: center; font-size: 13px; color: var(--mute); }
     .stuck .btn { margin-top: 12px; }
 
-    /* Rechner (ab 1100 px): Morgen + Abend nebeneinander, Seitenleiste, Archiv mit Vorschau.
+    /* Rechner (ab 1024 px): Morgen + Abend nebeneinander, Seitenleiste, Archiv mit Vorschau.
        Alles Neue ist darunter ausgeblendet, Handy und Tablet bleiben wie bisher. */
     .side, .col-head, .arch-prev { display: none; }
     .days button.sel { background: var(--p1); color: var(--on-p1); }
     .days button.sel .dot { background: var(--on-p1); }
     .side .cal { margin-top: 0; }
-    .side .days button { font-size: 13px; border-radius: 8px; }
+    .side .days button { aspect-ratio: auto; height: 34px; font-size: 13px; border-radius: 8px; justify-content: flex-start; gap: 1px; padding: 9px 0 0; }
+    .side .days button[data-st]::before { top: 3px; }
     .side .stat-grid b { font-size: 19px; }
     .side .link { justify-self: center; display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-weight: 500; }
     .pv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -343,10 +343,11 @@
     kbd { display: inline-block; min-width: 22px; padding: 2px 6px; border-radius: 6px; background: var(--well); box-shadow: inset 0 -1px 0 var(--line);
       font: 600 12px/1.4 var(--font); color: var(--ink); text-align: center; }
 
-    @media (min-width: 1100px) {
+    @media (min-width: 1024px) {
       .wrap { max-width: 1240px; padding-inline: 32px; }
-      .desk { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
-      .side { display: grid; gap: 12px; position: sticky; top: 76px; }
+      .tabs { max-width: 340px; margin-inline: auto; }
+      .desk { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 22vw, 280px); gap: 24px; align-items: start; }
+      .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; position: sticky; top: 76px; }
       .parts { display: none; }
       .routines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 18px; }
       .routines > .stack { margin-top: 0; }
@@ -387,6 +388,10 @@
       .tabbar [aria-current="page"] .bar-ava { box-shadow: 0 0 0 2px var(--p1); }
       /* Segmente, Mond und Profilbild im Kopf übernimmt die Leiste unten */
       .tabs, .acts.in-app .theme-btn, .acts.in-app .me { display: none !important; }
+      /* Größere Tippflächen am Handy */
+      .seg.small button { min-height: 36px; padding-inline: 14px; }
+      .cal-head .icon-btn { width: 40px; height: 40px; }
+      .energy input { height: 40px; }
       main { padding-top: 12px; padding-bottom: calc(62px + 36px + env(safe-area-inset-bottom, 0px)); }
     }
 
@@ -554,7 +559,7 @@
       <button @click="openArchive()" :aria-pressed="tab === 'archive'" type="button">Archiv</button>
     </nav>
 
-    <!-- Ab 1100 px: Tagebuch links, Überblick rechts -->
+    <!-- Ab 1024 px: Tagebuch links, Überblick rechts -->
     <div class="desk">
     <!-- -------------------------- Tagebuch -------------------------- -->
     <section x-show="tab === 'today'" class="fade-enter">
@@ -720,8 +725,10 @@
         <article x-show="drinksOn" class="card">
           <div class="card-head">
             <span class="badge-ic moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.6 16.2a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8zM6.6 9h10.8"/></svg></span>
-            <h3>Heute genug getrunken?</h3>
-            <span class="state" x-text="drinkLabel()"></span>
+            <div>
+              <h3>Heute genug getrunken?</h3>
+              <p class="hint" x-text="drinkLabel()"></p>
+            </div>
           </div>
           <div class="drink" role="group" aria-label="Genug getrunken">
             <button @click="entry.drank_enough = entry.drank_enough === false ? null : false; queueSave()" :aria-pressed="entry.drank_enough === false" type="button">Leider, nein</button>
@@ -733,8 +740,10 @@
         <article x-show="tschickOn" class="card">
           <div class="card-head">
             <span class="badge-ic moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h14v4H3zM17 14h4v4h-4M18 10c0-2-2-2-2-4s2-2 2-4M21 10c0-2-2-2-2-4"/></svg></span>
-            <h3>Wie viel hast du heute getschickt?</h3>
-            <span class="state" x-text="entry.tschick === null ? 'noch offen' : tschickLabel(entry.tschick)"></span>
+            <div>
+              <h3>Wie viel hast du heute getschickt?</h3>
+              <p class="hint" x-text="entry.tschick === null ? 'noch offen' : tschickLabel(entry.tschick)"></p>
+            </div>
           </div>
           <div class="counts" role="group" aria-label="Anzahl Tschick">
             <template x-for="(c, n) in tschickColors" :key="n">
@@ -1095,7 +1104,7 @@
   // Hängt eine Abfrage (schwaches Netz, App aus dem Hintergrund), gilt sie nach ms als Netzfehler
   const withTimeout = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
   const mobileMq = matchMedia('(max-width: 767.98px)');
-  const wideMq = matchMedia('(min-width: 1100px)');  // Rechner: zwei Spalten, Seitenleiste, Archiv-Vorschau
+  const wideMq = matchMedia('(min-width: 1024px)');  // Rechner: zwei Spalten, Seitenleiste, Archiv-Vorschau
 
   const padTo3 = a => [...(a || []), '', '', ''].slice(0, 3);
   const clean = a => a.map(s => s.trim()).filter(Boolean);
@@ -1185,8 +1194,8 @@
       // Start
       // ------------------------------------------------------------
       async init() {
-        // Uhr jede Sekunde aktualisieren
-        setInterval(() => { this.now = new Date(); }, 1000);
+        // Uhr (ohne Sekunden) alle 10 s aktualisieren
+        setInterval(() => { this.now = new Date(); }, 10000);
 
         if (SUPABASE_URL.includes('YOUR-PROJECT') || SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY')) {
           this.view = 'config';
@@ -1529,7 +1538,7 @@
       },
       compliment(p) { return pickSpruch(p, this.date); },
 
-      clockTime() { return this.now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); },
+      clockTime() { return this.now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); },
       clockDate() { return this.now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); },
 
       saveStatus() {
@@ -1689,7 +1698,7 @@
         const byDate = Object.fromEntries(this.archive.map(e => [e.entry_date, e]));
         const sd = this.streakDays() ? Object.fromEntries(this.streak.days.map(x => [x.d, x])) : {};
         const cells = [];
-        for (let i = 0; i < offset; i++) cells.push({ key: 'b' + i, iso: null, day: '' });
+        for (let i = 0; i < offset; i++) cells.push({ key: 'b' + i, iso: null, day: '', st: null });
         for (let d = 1; d <= days; d++) {
           const iso = `${this.calMonth}-${pad(d)}`;
           const x = sd[iso];
