@@ -36,7 +36,8 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
   Im App-View Tabs über `tab`: `today`, `archive`, `profile`. Mobile Tab-Leiste `nav.tabbar`, Tastenkürzel-Dialog `.keys`.
 - `1066–1123` Helfer: Datum (`toISO`/`fromISO`, immer lokale Zeit, nie UTC), `emptyEntry()`,
   `EVENING_FROM_HOUR = 15` (ab dann öffnet die Abendroutine), `pickSpruch`, `withTimeout`.
-- `1125–1725` `dailyMind()`: Login, Profil/Avatar, Zugriffsprüfung, Push-Hinweis, Streak, Laden/Speichern/Löschen,
+- `1125–1725` `dailyMind()`: Login, Profil/Avatar, Zugriffsprüfung, Push-Hinweis, Streak, Laden (erst aus `archive`-Cache, dann frisch; sonst Skelett)/Speichern
+  (Tab-/Tageswechsel warten nie auf `save()`)/Löschen,
   Archiv-Vorschau (`archSel`, `pv()`, `pickArchive`), Tastenkürzel (`onKey`, `focusPart`).
 - Ende: Boot-Fehler-Hinweis (`#bootFail`), Service-Worker-Registrierung.
 
