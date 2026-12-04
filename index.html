@@ -206,8 +206,31 @@
     .praise .badge-ic .ic { width: 22px; height: 22px; }
     .praise b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
     .praise > div > span { display: block; font-size: 13px; color: var(--mute); }
-    .status { margin-top: 14px; min-height: 18px; text-align: center; font-size: 12px; font-weight: 500; color: var(--mute); }
-    .status.err { color: var(--danger); }
+    .status { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; min-height: 18px; font-size: 12px; font-weight: 500; color: var(--mute); }
+    .status.st-error { color: var(--danger); }
+    .status.st-saved { color: var(--ok); }
+    .status.st-idle .st-ic { display: none; }
+    .st-ic { display: inline-grid; width: 14px; height: 14px; }
+    .st-ic .ic { width: 14px; height: 14px; stroke-width: 2.4; }
+    .st-dot.on { animation: breathe 1s ease-in-out infinite alternate; }
+    .st-saved .st-ic { animation: pulse .32s ease-out; }
+
+    /* Feedback & Bewegung (alles kurz; prefers-reduced-motion schaltet es unten ab) */
+    .swap { grid-area: 1 / 1; opacity: 0; filter: blur(4px); transform: scale(.6); transition: opacity .2s, filter .2s, transform .2s; }
+    .swap.on { opacity: 1; filter: none; transform: none; }
+    .moods button, .counts button, .drink button { transition: transform .12s ease, background .15s, color .15s, box-shadow .15s; }
+    .moods button:active, .counts button:active, .drink button:active { transform: scale(.94); }
+    .card:has(textarea:focus) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--p1) 40%, transparent), var(--shadow); }
+    .praise.celebrate { animation: wipe .45s cubic-bezier(.2, .7, .2, 1) both; }
+    .praise.celebrate .badge-ic { animation: pulse .4s .3s ease-out both; }
+    @keyframes pulse { 50% { transform: scale(1.18); } }
+    @keyframes breathe { from { opacity: .35; } }
+    @keyframes wipe { from { clip-path: inset(0 100% 0 0 round var(--radius)); } to { clip-path: inset(0 0 0 0 round var(--radius)); } }
+    .skel-wrap { display: grid; gap: 12px; margin-top: 14px; }
+    .skel i { display: block; height: 12px; margin-top: 12px; border-radius: 6px; background: var(--well); animation: breathe .9s ease-in-out infinite alternate; }
+    .skel i:first-child { width: 45%; height: 16px; margin-top: 0; }
+    .skel i:last-child { width: 70%; }
+    .list-skel { margin-top: 14px; }
 
     /* Knöpfe */
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 7px 16px; font-size: 14px; font-weight: 600; border: 0; border-radius: 999px;
@@ -334,7 +357,8 @@
     .pv-chips .ic { width: 15px; height: 15px; }
 
     /* Tastenkürzel-Übersicht (Taste ?) */
-    .keys-bg { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .32); }
+    .keys-bg { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .32);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overscroll-behavior: contain; }
     .keys { width: 100%; max-width: 400px; box-shadow: var(--pop); }
     .keys .icon-btn { margin-left: auto; width: 30px; height: 30px; background: var(--well); box-shadow: none; }
     .keys dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; margin: 14px 0 0; font-size: 13px; }
@@ -351,6 +375,7 @@
       .parts { display: none; }
       .routines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 18px; }
       .routines > .stack { margin-top: 0; }
+      .skel-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
       .col-head { display: flex; align-items: center; gap: 7px; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
       .col-head .ic { width: 16px; height: 16px; }
       .col-head.sun .ic { color: var(--sun); } .col-head.moon .ic { color: var(--moon); }
@@ -389,7 +414,13 @@
       /* Segmente, Mond und Profilbild im Kopf übernimmt die Leiste unten */
       .tabs, .acts.in-app .theme-btn, .acts.in-app .me { display: none !important; }
       /* Größere Tippflächen am Handy */
-      .seg.small button { min-height: 36px; padding-inline: 14px; }
+      .seg.small button { min-height: 40px; padding-inline: 14px; }
+      .day .icon-btn { width: 44px; height: 44px; }
+      .day .link { position: relative; }
+      .day .link::after { content: ""; position: absolute; inset: -10px -16px; }
+      .confirm .btn { min-height: 40px; padding-inline: 16px; }
+      .keys .icon-btn { width: 40px; height: 40px; }
+      .tabbar .bar-ava .sync-dot.saved { animation: pulse .32s ease-out; }
       .cal-head .icon-btn { width: 40px; height: 40px; }
       .energy input { height: 40px; }
       main { padding-top: 12px; padding-bottom: calc(62px + 36px + env(safe-area-inset-bottom, 0px)); }
@@ -397,10 +428,11 @@
 
     .spin { width: 18px; height: 18px; margin: 80px auto; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--mute); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .fade-enter { animation: fade .3s ease both; }
-    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .fade-enter { animation: fade .16s ease-out both; }
+    @keyframes fade { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .spin { animation: spin 1.6s linear infinite !important; } }
-    @media (prefers-reduced-transparency: reduce) { header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+    @media (prefers-reduced-transparency: reduce) { header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .keys-bg { background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: none; backdrop-filter: none; } }
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -450,8 +482,8 @@
       <!-- Streak (shared/streak.js füllt den Knopf; ausschaltbar in den Kontoeinstellungen) -->
       <button x-ref="streak" type="button" x-show="view === 'app' && streak && streak.enabled" x-cloak></button>
       <button @click="toggleTheme()" class="icon-btn theme-btn" type="button" :aria-label="dark ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln'" :title="dark ? 'Hell' : 'Dunkel'">
-        <svg x-show="!dark" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-        <svg x-show="dark" x-cloak class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+        <svg class="ic swap" :class="!dark && 'on'" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="ic swap" :class="dark && 'on'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
       </button>
 
       <!-- Profilmenü wie in den anderen Apps (Vorlage: JobTracker) -->
@@ -606,7 +638,9 @@
         </button>
       </div>
 
-      <div x-show="loadingEntry" class="spin"></div>
+      <div x-show="loadingEntry" x-cloak class="skel-wrap" aria-busy="true" aria-label="Eintrag wird geladen">
+        <template x-for="k in (wide ? 4 : 2)" :key="k"><div class="card skel"><i></i><i></i><i></i><i></i></div></template>
+      </div>
 
       <!-- Am Rechner stehen beide Routinen nebeneinander, sonst schaltet der Umschalter oben -->
       <div class="routines">
@@ -656,7 +690,7 @@
           </div>
         </article>
         <!-- Kompliment, sobald alle Felder der Routine ausgefüllt sind -->
-        <div x-show="complete('morning')" x-cloak x-transition.opacity.duration.500ms class="card praise">
+        <div x-show="complete('morning')" x-cloak class="card praise" :class="celebrate === 'morning' && 'celebrate'">
           <span class="badge-ic sun">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
           </span>
@@ -761,7 +795,7 @@
           </details>
         </article>
         <!-- Kompliment, sobald alle Felder der Routine ausgefüllt sind -->
-        <div x-show="complete('evening')" x-cloak x-transition.opacity.duration.500ms class="card praise">
+        <div x-show="complete('evening')" x-cloak class="card praise" :class="celebrate === 'evening' && 'celebrate'">
           <span class="badge-ic moon">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9zM19 3v4M21 5h-4"/></svg>
           </span>
@@ -774,7 +808,14 @@
       </div>
 
       <!-- Speicherstatus -->
-      <p class="status" :class="saveState === 'error' && 'err'" x-text="saveStatus()" aria-live="polite"></p>
+      <p class="status" :class="'st-' + saveState" aria-live="polite">
+        <span class="st-ic" aria-hidden="true">
+          <svg class="ic swap st-dot" :class="(saveState === 'pending' || saveState === 'saving') && 'on'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>
+          <svg class="ic swap" :class="saveState === 'saved' && 'on'" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          <svg class="ic swap" :class="saveState === 'error' && 'on'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+        </span>
+        <span x-text="saveStatus()"></span>
+      </p>
     </section>
 
     <!-- Überblick (nur Rechner): Kalender zum Springen, Monat, Serie -->
@@ -842,7 +883,7 @@
         </div>
       </div>
 
-      <div x-show="archiveLoading" class="spin"></div>
+      <div x-show="archiveLoading" x-cloak class="card skel list-skel" aria-busy="true" aria-label="Archiv wird geladen"><i></i><i></i><i></i><i></i><i></i></div>
 
       <p x-show="!archiveLoading && archive.length === 0" class="empty">Noch keine Einträge. Dein erster wartet unter „Tagebuch“.</p>
 
@@ -1041,7 +1082,7 @@
   <button type="button" @click="openToday()" :aria-current="tab === 'today' ? 'page' : null"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6"/></svg>Tagebuch</button>
   <button type="button" @click="openArchive()" :aria-current="tab === 'archive' ? 'page' : null"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Archiv</button>
   <button type="button" @click="openProfile()" :aria-current="tab === 'profile' ? 'page' : null">
-    <span class="pm-ava bar-ava" :style="'background:' + me.color"><template x-if="me.photo"><img :src="me.photo" alt=""></template><span x-show="!me.photo" x-text="me.initials"></span><span class="sync-dot" :class="syncLevel()"></span></span>Profil</button>
+    <span class="pm-ava bar-ava" :style="'background:' + me.color"><template x-if="me.photo"><img :src="me.photo" alt=""></template><span x-show="!me.photo" x-text="me.initials"></span><span class="sync-dot" :class="syncLevel() + (saveState === 'saved' ? ' saved' : '')"></span></span>Profil</button>
 </nav>
 
 <!-- Tastenkürzel (Taste ?) -->
@@ -1152,6 +1193,7 @@
       entry: emptyEntry(),
       loadingEntry: false,
       saveState: 'idle',          // idle | pending | saving | saved | error
+      celebrate: null,            // 'morning' | 'evening': Routine gerade eben abgeschlossen (Lob-Karte animiert)
       saveTimer: null,
       pushHint: false,
       bootStuck: false,
@@ -1222,6 +1264,13 @@
         wideMq.addEventListener('change', e => { this.wide = e.matches; if (e.matches && this.view === 'app') this.loadArchive(); });
         window.addEventListener('keydown', e => this.onKey(e));
         this.$watch('keysOpen', v => { if (v) this.$nextTick(() => this.$refs.keysClose.focus()); });
+        // Lob-Karte nur dann animieren, wenn die Routine gerade durch eine Eingabe komplett wurde (nicht beim Tageswechsel)
+        ['morning', 'evening'].forEach(p => this.$watch(`complete('${p}')`, done => {
+          if (!done || this.saveState !== 'pending') return;
+          this.celebrate = p;
+          clearTimeout(this.celebrateTimer);
+          this.celebrateTimer = setTimeout(() => { this.celebrate = null; }, 1600);
+        }));
 
         this.sb.auth.onAuthStateChange((event, session) => {
           if (event === 'PASSWORD_RECOVERY') {
@@ -1454,20 +1503,35 @@
       // ------------------------------------------------------------
       // Eintrag laden und speichern
       // ------------------------------------------------------------
+      // Zeigt den Tag sofort aus dem Archiv-Cache (falls vorhanden) und holt ihn danach frisch.
+      // Ohne Cache erscheint ein Skelett. Hat man schon getippt, wird die Eingabe nicht überschrieben.
       async loadEntry() {
-        this.loadingEntry = true;
+        const d = this.date;
+        const cached = this.archive.find(a => a.entry_date === d);
+        if (cached) { this.entry = this.toEntry(cached); this.loadingEntry = false; }
+        else this.loadingEntry = true;
+        if (this.saveState !== 'saving') this.saveState = 'idle';
+        const shown = this.entry;
         let data = null, error = null;
         try {
           ({ data, error } = await withTimeout(this.sb
             .from('dailymind_entries')
             .select('*')
-            .eq('entry_date', this.date)
+            .eq('entry_date', d)
             .maybeSingle(), 12000));
         } catch (e) { error = e; }
+        if (d !== this.date) return;  // inzwischen anderer Tag gewählt
         this.loadingEntry = false;
-        if (error) { console.error(error); this.saveState = 'error'; return; }
+        if (error) { console.error(error); if (!cached) this.saveState = 'error'; return; }  // mit Cache bleibt der Tag einfach sichtbar
+        this.lastSync = new Date();
+        if (cached && (this.entry !== shown || this.saveState === 'pending' || this.saveState === 'saving')) return;
+        if (cached && data && data.updated_at === cached.updated_at) return;
+        this.entry = this.toEntry(data);
+        if (this.saveState !== 'saving') this.saveState = 'idle';
+      },
+      toEntry(data) {
         const e = data || {};
-        this.entry = {
+        return {
           ...emptyEntry(),
           ...e,
           gratitude: padTo3(e.gratitude),
@@ -1478,8 +1542,6 @@
           tschick_tags: e.tschick_tags || [],
           drank_alcohol: !!e.drank_alcohol,
         };
-        this.saveState = 'idle';
-        this.lastSync = new Date();
       },
 
       queueSave() {
@@ -1521,7 +1583,8 @@
           .single();
         if (error) { console.error(error); this.saveState = 'error'; return; }
         // Nur Metadaten übernehmen, damit laufende Eingaben nicht überschrieben werden
-        Object.assign(this.entry, data);
+        // (e ist der gespeicherte Tag, auch wenn inzwischen ein anderer offen ist)
+        Object.assign(e, data);
         if (this.saveState === 'saving') this.saveState = 'saved';
         this.lastSync = new Date();
         // Neu laden, wenn heute erstmals etwas zählt oder eine Reparatur offen ist (Morgen + Abend holt die Serie zurück)
@@ -1545,13 +1608,14 @@
         return { idle: '', pending: 'Änderungen …', saving: 'Speichert …', saved: 'Gespeichert', error: 'Speichern fehlgeschlagen. Bitte prüfe deine Verbindung.' }[this.saveState];
       },
 
-      async goTo(iso) {
-        if (this.saveState === 'pending') await this.save();
+      // Wechselt sofort; Offenes wird im Hintergrund gespeichert (save() liest Tag und Eintrag synchron)
+      goTo(iso) {
+        if (this.saveState === 'pending') this.save();
         this.date = iso;
         this.calMonth = iso.slice(0, 7);
         this.tab = 'today';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        await this.loadEntry();
+        window.scrollTo({ top: 0 });
+        return this.loadEntry();
       },
       shiftDay(n) {
         const d = fromISO(this.date);
@@ -1562,8 +1626,8 @@
 
       // Seitenwechsel (Segmente am Desktop, Leiste am Handy) scrollt nach oben
       openToday() { this.tab = 'today'; window.scrollTo({ top: 0 }); },
-      async openProfile() {
-        if (this.saveState === 'pending') await this.save();
+      openProfile() {
+        if (this.saveState === 'pending') this.save();
         this.tab = 'profile';
         window.scrollTo({ top: 0 });
         this.loadArchive();  // für die Monatsstatistik
@@ -1584,7 +1648,7 @@
       // Archiv
       // ------------------------------------------------------------
       async openArchive() {
-        if (this.saveState === 'pending') await this.save();
+        if (this.saveState === 'pending') this.save();
         this.tab = 'archive';
         window.scrollTo({ top: 0 });
         this.archiveMode = 'calendar';
