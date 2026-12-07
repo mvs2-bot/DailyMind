@@ -5,13 +5,14 @@ Läuft auf GitHub Pages unter `/DailyMind/`. Kein Build, kein npm: reines HTML/C
 Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku: `README.md`.
 
 ## Arbeitsweise (Token-Effizienz, verbindlich für jeden Worker)
+- **Git: immer direkt auf `main`** (vorher `git pull --rebase`), keine Feature-Branches, keine Pull Requests, nie Force-Push. Hängt Code von einer noch nicht eingespielten Migration ab: erst nach Stefans „eingespielt“ pushen.
 - Nicht das ganze Repo einlesen. Nur diese Datei + per `grep -n` gezielt die betroffenen Stellen öffnen.
   `index.html` (~1740 Zeilen) nie komplett lesen, sondern über die Abschnitte unten anspringen.
-- Vor dem PR selbst prüfen (kein separater Test-Thread): Syntax (z. B. `node --check` für .js,
+- Vor dem Push selbst prüfen (kein separater Test-Thread): Syntax (z. B. `node --check` für .js,
   Inline-Skripte), kaputte Referenzen/IDs/`x-ref`, Design-Konsistenz mit den Tokens unten, Hell + Dunkel.
-- Ändern sich Architektur, Dateistruktur oder Supabase-Schema dauerhaft: diese Datei im selben PR anpassen
+- Ändern sich Architektur, Dateistruktur oder Supabase-Schema dauerhaft: diese Datei im selben Commit anpassen
   (strikt unter 150 Zeilen).
-- Rückmeldung kurz: geänderte Dateien, PR-Link, ggf. nötige SQL-Migrationen.
+- Rückmeldung kurz: geänderte Dateien, Commit-Link, ggf. nötige SQL-Migrationen.
 - Keine Secrets. Erlaubt sind nur öffentliche Werte (Supabase-URL, Publishable/Anon Key). Niemals
   `service_role`, VAPID-Private-Key o. Ä.
 
@@ -50,7 +51,7 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 ## Supabase-Anbindung
 - Gemeinsames Core-Projekt; Client: `supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)`.
 - **Schema liegt ausschließlich im Repo `supabase-core`** (Präfix `dailymind_`). Schemaänderung = dort neue
-  Migration + Test, eigener PR. Migrationen bisher: `…_dailymind_core`, `…_dailymind_push`,
+  Migration + Test, eigener Commit dort. Migrationen bisher: `…_dailymind_core`, `…_dailymind_push`,
   `…_dailymind_push_vapid`, `…_dailymind_tschick`, `…_dailymind_drinks`, `…_dailymind_push_streak`
   (dazu `…_streak_repair`). Edge Function `dailymind-push`.
 - Tabellen/RPCs im Client:
