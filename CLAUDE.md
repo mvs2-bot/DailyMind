@@ -43,7 +43,8 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 - Ende: Boot-Fehler-Hinweis (`#bootFail`), Service-Worker-Registrierung.
 
 ## Breiten (Handy bleibt unverändert)
-- `< 768 px` Handy: Tab-Leiste unten, Profil-Tab. `768–1023 px`: eine Spalte (600 px), Segmente oben.
+- `< 768 px` Handy: Tab-Leiste unten, Profil-Tab. `768–1023 px` (iPad hoch): 800 px, Morgen und Abend nebeneinander (`cols`, `colsMq`), Segmente oben.
+- `≥ 1600 px` (QHD): 1440 px, Seitenleiste 320 px, Schrift 15 px. Touch (`pointer: coarse`): Tippflächen ≥ 44 px; Hover nur bei Maus.
 - `≥ 1024 px` Rechner (auch iPad quer) (`wide`, `wideMq`): `.desk` = Tagebuch + Seitenleiste `.side` (Kalender, Monat, Serie),
   `.routines` zeigt Morgen und Abend nebeneinander (Umschalter `.parts` aus), Archiv `.arch-grid` mit Vorschau.
 - Neue Rechner-Styles nur in diesem Media-Block; Elemente dafür sind darunter per CSS ausgeblendet.
