@@ -129,7 +129,12 @@
             dlg = document.createElement('dialog');
             dlg.className = 'streak-dlg';
             dlg.setAttribute('aria-label', 'Streak');
-            dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+            dlg.addEventListener('click', e => {
+                // Hintergrund: nur Klicks außerhalb des Fensters (e.target ist auch beim Innenrand der Dialog)
+                const r = dlg.getBoundingClientRect();
+                const out = e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+                if (out || e.target.closest('[data-close]')) dlg.close();
+            });
             document.body.appendChild(dlg);
         }
         const next = nextMilestone(st.current);
