@@ -3,8 +3,8 @@
    - Bibliotheken/Schriften: aus dem Speicher
    - Supabase-Anfragen werden NICHT gespeichert (Tagebucheinträge bleiben privat)
    - Push: zeigt die tägliche Erinnerung, ein Tipp darauf öffnet DailyMind */
-const P="dailymind-",V=P+"v20";
-const CORE=['./','index.html','shared/ios-nav.js','shared/streak.js','shared/streak.css','sprueche.js','push.js','manifest.json','icon.svg','apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/favicon-32.png'];
+const P="dailymind-",V=P+"v21";
+const CORE=['./','index.html','/shared/ios-nav.js','/shared/streak.js','/shared/streak.css','sprueche.js','push.js','manifest.json','icon.svg','apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/favicon-32.png'];
 const EXTRA=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js","https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"];
 const CDN=/cdn\.jsdelivr\.net/;
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(CORE);await Promise.allSettled(EXTRA.map(u=>c.add(u)));await self.skipWaiting();})());});
@@ -13,7 +13,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);if(u.protocol!=='https:'&&u.protocol!=='http:')return;
   let s=null;
-  if(u.origin===location.origin){if(!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;s='nf';}
+  if(u.origin===location.origin){if(!u.pathname.startsWith(new URL(self.registration.scope).pathname)&&!u.pathname.startsWith('/shared/'))return;s='nf';}
   else if(CDN.test(u.host))s='cf';
   if(s)e.respondWith(handle(r,s));
 });

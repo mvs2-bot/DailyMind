@@ -23,8 +23,8 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 | `sprueche.js` | `SPRUECHE.morning/evening` mit `titles` + `texts` (je 100), täglich rotierend |
 | `push.js` | `DailyMindPush` (Web-Push-Abo je Gerät). Wird auch von `/konto.html` (Dashboard-Repo) geladen! |
 | `sw.js` | Service Worker: eigene Dateien network-first (4 s), CDN cache-first, Supabase nie gecacht, Push-Anzeige |
-| `shared/ios-nav.js` | **Kopie** – Original in `mvs2-bot.github.io/shared/`. Nur dort ändern, dann kopieren. |
-| `shared/streak.js`, `shared/streak.css` | **Kopie** des Streak-Clients aus `mvs2-bot.github.io/shared/` (Doku dort `docs/STREAK.md`) |
+| `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
+| `/shared/streak.js`, `/shared/streak.css` | Streak-Client, zentral aus `mvs2-bot.github.io/shared/` geladen (Doku dort `docs/STREAK.md`) |
 | `manifest.json`, `icon.svg`, `icon.png`, `apple-touch-icon.png`, `icons/` | PWA |
 | `docs/` | Screenshots (Handy/Rechner) |
 
@@ -85,7 +85,7 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 - **Bei jeder Änderung an gecachten Dateien `V` in `sw.js` hochzählen** (`dailymind-vNN`);
   neue Datei zusätzlich in `CORE` von `sw.js` aufnehmen.
 - `push.js` bleibt abwärtskompatibel, da `/konto.html` es mitlädt (Scope fest `/DailyMind/`).
-- Geteilte Dateien (`shared/*`) nicht hier ändern, sondern im Original-Repo und dann kopieren.
+- Geteilte Dateien (`ios-nav.js`, `streak.*`) kommen zentral aus `/shared/` (Dashboard-Repo); dort ändern, hier nichts kopieren.
 - Datumslogik immer lokal (`toISO`), nie `toISOString()`.
 - Neue Sprüche einfach in `sprueche.js` ergänzen.
 
