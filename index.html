@@ -344,6 +344,7 @@
     .pv-t { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
     .pv-t .ic { width: 16px; height: 16px; }
     .pv-sec.sun .pv-t .ic { color: var(--sun); } .pv-sec.moon .pv-t .ic { color: var(--moon); }
+    .pv-t + .pv-v { margin-top: 8px; }
     .pv-sec h4 { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--mute); }
     .pv-sec ol { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink); }
     .pv-sec ol li + li { margin-top: 2px; }
@@ -365,6 +366,15 @@
     .plan-row .btn:disabled { opacity: 1; background: var(--moon-soft); color: var(--moon); }
     .plan h3 { margin-bottom: 6px; }
 
+    /* Notiz und Stern */
+    .note-card { margin-top: 12px; }
+    .star-btn { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; min-height: 34px; padding: 5px 12px; border: 0; border-radius: 999px; background: var(--well); font-size: 13px; font-weight: 500; color: var(--text); transition: background .15s, color .15s; }
+    .star-btn .ic { width: 16px; height: 16px; }
+    .star-btn[aria-pressed="true"] { background: var(--sun-soft); color: var(--sun); font-weight: 600; }
+    .star-btn[aria-pressed="true"] .ic, .fav .ic { fill: currentColor; }
+    .fav { display: contents; color: var(--sun); } .fav .ic { width: 15px !important; height: 15px !important; color: var(--sun); }
+    .date .fav .ic { display: inline-block; margin-left: 6px; vertical-align: -2px; }
+
     /* Erinnerungen */
     .mems { display: grid; gap: 12px; margin-top: 12px; }
     .memory { display: block; width: 100%; border: 0; text-align: left; transition: background .15s; }
@@ -379,6 +389,8 @@
     .search input::-webkit-search-cancel-button { display: none; }
     .search button { position: absolute; right: 0; top: 0; bottom: 0; width: 40px; border: 0; background: none; display: grid; place-items: center; }
     .search button .ic { width: 15px; height: 15px; }
+    .star-btn.fav-filter { margin: 0; width: 44px; padding: 0; justify-content: center; border-radius: 10px; }
+    .star-btn.fav-filter:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--mute) 14%, transparent); }
     .found { margin: 14px 4px 0; font-size: 13px; color: var(--mute); }
     mark { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--sun) 26%, transparent); color: var(--ink); }
 
@@ -471,6 +483,7 @@
       .col-head.sun .ic { color: var(--sun); } .col-head.moon .ic { color: var(--moon); }
     }
     @media (min-width: 768px) {
+      .note-card { margin-top: 16px; }
       .mems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
       .rb { gap: 16px; }
       .rb-kpi .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -523,7 +536,7 @@
       .gate .link::after { content: ""; position: absolute; inset: -11px -16px; }
       .side .days button { height: 44px; }
       .search input { height: 44px; } .search button { width: 44px; }
-      .words button { min-height: 44px; }
+      .words button, .star-btn { min-height: 44px; }
       .rb-read .link { min-height: 44px; }
     }
 
@@ -558,6 +571,7 @@
       .confirm .btn { padding-inline: 16px; }
       /* Suche in eigener Zeile, Lesefenster als Blatt von unten */
       .arch-head { flex-wrap: wrap; }
+      .fav-filter { margin-left: auto !important; }
       .search { order: 3; flex: 1 0 100%; max-width: none; }
       .read { width: 100%; max-width: none; max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px)); margin: auto 0 0; border-radius: 22px 22px 0 0; }
       .read[open] { animation: sheet .24s cubic-bezier(.2, .8, .2, 1) both; }
@@ -622,6 +636,7 @@
     cloud:    svg('<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>'),
     cloudSun: svg('<path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4M15.9 12.6a4 4 0 0 0-5.9-4.1"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/>'),
     sunDim:   svg('<circle cx="12" cy="12" r="4.5"/><path d="M12 3.5h.01M20.5 12h.01M12 20.5h.01M3.5 12h.01M18 6h.01M18 18h.01M6 18h.01M6 6h.01"/>'),
+    star:     svg('<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'),
     moon:     svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
     sun:      svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'),
   };
@@ -1012,6 +1027,18 @@
       </div>
       </div>
 
+      <!-- Freie Notiz und Stern, unabhängig von der Tageszeit -->
+      <article x-show="!loadingEntry && !loadError" class="card note-card">
+        <div class="card-head">
+          <span class="badge-ic moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3"/></svg></span>
+          <h3>Was sonst noch war</h3>
+          <button @click="entry.is_favorite = !entry.is_favorite; queueSave()" :aria-pressed="entry.is_favorite" type="button" class="star-btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Lieblingstag</button>
+        </div>
+        <div class="area">
+          <textarea rows="3" maxlength="5000" x-model="entry.note" x-effect="entry.note; grow($el)" @focus="grow($el)" @input="queueSave()" class="field" placeholder="Platz für alles, was in keine Frage passt." aria-label="Notiz"></textarea>
+        </div>
+      </article>
+
       <!-- Erinnerungen: dieser Tag vor Jahren, Monaten oder einer Woche (am Rechner in der Seitenleiste) -->
       <div class="mems" x-show="!wide && !loadingEntry && memories().length" x-cloak>
       <template x-for="m in memories()" :key="m.iso">
@@ -1104,9 +1131,10 @@
           <input x-ref="search" type="search" x-model.debounce.150ms="q" placeholder="Tagebuch durchsuchen" aria-label="Tagebuch durchsuchen" autocomplete="off" enterkeyhint="search" @keydown.enter="$el.blur()">
           <button x-show="q" x-cloak @click="q = ''; $refs.search.focus()" type="button" aria-label="Suche leeren"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
+        <button @click="favOnly = !favOnly; confirmDelete = null" :aria-pressed="favOnly" type="button" class="star-btn fav-filter" aria-label="Nur Lieblingstage zeigen" title="Nur Lieblingstage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
         <div class="seg small" role="group" aria-label="Ansicht">
           <button @click="archiveMode = 'list'; confirmDelete = null" :aria-pressed="listOn()" type="button">Liste</button>
-          <button @click="archiveMode = 'calendar'; q = ''; confirmDelete = null" :aria-pressed="!listOn()" type="button">Kalender</button>
+          <button @click="archiveMode = 'calendar'; q = ''; favOnly = false; confirmDelete = null" :aria-pressed="!listOn()" type="button">Kalender</button>
         </div>
       </div>
 
@@ -1123,7 +1151,7 @@
       <div>
       <!-- Liste -->
       <div x-show="!archiveLoading && listOn()">
-        <p x-show="q.trim() && archive.length" class="found" role="status" x-text="foundText()"></p>
+        <p x-show="(q.trim() || favOnly) && archive.length" class="found" role="status" x-text="foundText()"></p>
         <template x-for="group in archiveByMonth()" :key="group.key">
           <div>
             <p class="group-label" x-text="group.label"></p>
@@ -1133,7 +1161,7 @@
                   <div class="line">
                     <button @click="pickArchive(e.entry_date)" type="button" class="open">
                       <span class="txt">
-                        <span class="date" x-text="shortDate(e.entry_date)"></span>
+                        <span class="date"><span x-text="shortDate(e.entry_date)"></span><span x-show="e.is_favorite" class="fav" title="Lieblingstag" x-html="IC.star"></span></span>
                         <span class="snip" :class="!q.trim() && e.affirmation && 'q'" x-html="snippet(e)"></span>
                       </span>
                       <span class="meta">
@@ -1312,9 +1340,9 @@
           </article>
 
           <article class="card list rb-best" x-show="rb().best.length">
-            <h3>Strahlende Tage</h3>
+            <h3>Besondere Tage</h3>
             <template x-for="e in rb().best" :key="e.entry_date">
-              <button type="button" @click="openRead(e.entry_date)"><span class="date" x-text="shortDate(e.entry_date)"></span><span class="snip" x-text="(e.went_well || []).join(' · ') || firstFilled(e) || e.learned || ''"></span></button>
+              <button type="button" @click="openRead(e.entry_date)"><span class="date"><span x-text="shortDate(e.entry_date)"></span><span x-show="e.is_favorite" class="fav" title="Lieblingstag" x-html="IC.star"></span></span><span class="snip" x-text="(e.went_well || []).join(' · ') || firstFilled(e) || e.learned || ''"></span></button>
             </template>
           </article>
           </div>
@@ -1449,6 +1477,8 @@
     tschick_tags: [],
     drank_enough: null,
     drank_alcohol: false,
+    note: '',
+    is_favorite: false,
     morning_done_at: null,
     evening_done_at: null,
   });
@@ -1474,7 +1504,7 @@
     const re = new RegExp('(' + ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'giu');
     return String(t).split(re).map((x, i) => i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x)).join('');
   };
-  const rowTexts = e => [...(e.gratitude || []), ...(e.great_day || []), e.affirmation, ...(e.went_well || []), e.learned].filter(Boolean);
+  const rowTexts = e => [...(e.gratitude || []), ...(e.great_day || []), e.affirmation, ...(e.went_well || []), e.learned, e.note].filter(Boolean);
 
   // Rückblick: Hauptwörter zählen. Im Deutschen großgeschrieben; das erste Wort nicht, wenn gleich noch eins folgt („Guter Kaffee“) oder es ein Partizip ist („Gekocht“)
   const STOP = new Set('ich du er sie es wir ihr mein meine meinen meinem meiner dein deine der die das den dem des ein eine einen einem einer kein keine mit ohne für von vom bei beim zum zur im in am an auf aus nach vor über unter um dass weil wenn als und oder aber auch nicht nur noch sehr viel viele mehr endlich heute gestern morgen wieder habe hatte bin war kann konnte gut gute guter gutes schön schöne schöner schönes alles etwas nichts zeit tag tage'.split(' '));
@@ -1498,11 +1528,12 @@
   // Gespeicherte Felder eines Tages. Verglichen und gesendet werden nur Abweichungen vom Stand des Servers,
   // damit zwei Geräte sich nicht gegenseitig ganze Tage überschreiben.
   const PARTS = { morning: ['gratitude', 'great_day', 'affirmation'], evening: ['went_well', 'learned', 'mood', 'energy'] };
-  const FIELDS = [...PARTS.morning, ...PARTS.evening, 'tschick', 'tschick_tags', 'drank_enough', 'drank_alcohol'];
+  const FIELDS = [...PARTS.morning, ...PARTS.evening, 'tschick', 'tschick_tags', 'drank_enough', 'drank_alcohol', 'note', 'is_favorite'];
   const norm = e => ({
     gratitude: clean(e.gratitude || []), great_day: clean(e.great_day || []), affirmation: (e.affirmation || '').trim() || null,
     went_well: clean(e.went_well || []), learned: (e.learned || '').trim() || null, mood: e.mood ?? null, energy: e.energy ?? null,
     tschick: e.tschick ?? null, tschick_tags: [...(e.tschick_tags || [])], drank_enough: e.drank_enough ?? null, drank_alcohol: !!e.drank_alcohol,
+    note: (e.note || '').trim() || null, is_favorite: !!e.is_favorite,
     morning_done_at: e.morning_done_at || null, evening_done_at: e.evening_done_at || null,
   });
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -1547,7 +1578,7 @@
   // Offline Geschriebenes trifft auf einen Tag, der inzwischen woanders geändert wurde.
   // mine = eigene Änderungen, origin = Stand, auf dem sie beruhen, server = aktueller Stand (norm).
   // Hat nur eine Seite das Feld geändert, gilt sie. Haben es beide, bleiben beide Texte erhalten.
-  const LIMIT = { affirmation: 500, learned: 2000 };
+  const LIMIT = { affirmation: 500, learned: 2000, note: 5000 };
   function reconcile(mine, origin, server) {
     const out = {}, clash = [];
     for (const f of FIELDS) {
@@ -1634,6 +1665,7 @@
       deleting: false,
       archRev: 0,                 // zählt Speichern/Löschen: erkennt, ob ein laufendes Laden schon veraltet ist
       q: '',                      // Suchbegriff
+      favOnly: false,             // Archiv zeigt nur Lieblingstage
       read: null,                 // Datum im Lesefenster
       exporting: false,
       newsSeen: (() => { try { return localStorage.getItem('dailymind-month-news'); } catch (_) { return null; } })(),
@@ -1705,6 +1737,7 @@
         window.addEventListener('keydown', e => this.onKey(e));
         this.$watch('rbSel', v => { if (v !== null) this.rbLast = v; });
         // Suche am Rechner: Vorschau zeigt den ersten Treffer
+        this.$watch('favOnly', v => { if (v && this.wide) this.archSel = this.hits()[0]?.entry_date || this.archSel; });
         this.$watch('q', () => { this.confirmDelete = null; if (this.wide && this.q.trim()) this.archSel = this.hits()[0]?.entry_date || null; });
         let keysFrom = null;
         this.$watch('keysOpen', v => {
@@ -1885,7 +1918,7 @@
         this.entry = emptyEntry(); this.base = norm({});
         this.loadingEntry = false; this.loadError = false;
         this.archive = []; this.archiveLoaded = false; this.archiveLoading = false; this.archiveError = false; this.archSel = null; this.confirmDelete = null;
-        this.archRun = null; rbMemo = null; this.q = ''; this.$refs.read.close();
+        this.archRun = null; rbMemo = null; this.q = ''; this.favOnly = false; this.$refs.read.close();
         this.tschickOn = false; this.drinksOn = false; this.keysOpen = false;
         this.tab = 'today';
         this.pushHint = false;
@@ -2161,6 +2194,8 @@
           learned: e.learned || '',
           tschick_tags: [...(e.tschick_tags || [])],
           drank_alcohol: !!e.drank_alcohol,
+          note: e.note || '',
+          is_favorite: !!e.is_favorite,
         };
       },
 
@@ -2340,6 +2375,7 @@
         window.scrollTo({ top: 0 });
         this.archiveMode = 'calendar';
         this.q = '';
+        this.favOnly = false;
         this.confirmDelete = null;
         this.archSel = this.date;
         await this.loadArchive();
@@ -2476,17 +2512,19 @@
         return groups;
       },
       firstFilled(e) {
-        return (e.gratitude || [])[0] || (e.went_well || [])[0] || (e.great_day || [])[0] || '';
+        return (e.gratitude || [])[0] || (e.went_well || [])[0] || (e.great_day || [])[0] || e.learned || e.note || '';
       },
 
       // Suche: alle Wörter müssen am selben Tag vorkommen
-      listOn() { return this.archiveMode === 'list' || !!this.q.trim(); },
+      listOn() { return this.archiveMode === 'list' || !!this.q.trim() || this.favOnly; },
       hits() {
         const ws = terms(this.q);
-        if (!ws.length) return this.archive;
-        return this.archive.filter(e => { const t = rowTexts(e).join('\n').toLocaleLowerCase('de'); return ws.every(w => t.includes(w)); });
+        if (!ws.length && !this.favOnly) return this.archive;
+        return this.archive.filter(e => {
+          if (this.favOnly && !e.is_favorite) return false;
+          const t = rowTexts(e).join('\n').toLocaleLowerCase('de'); return ws.every(w => t.includes(w)); });
       },
-      foundText() { const n = this.hits().length; return n ? this.days(n) + ' gefunden' : 'Nichts gefunden. Versuch es mit einem anderen Wort.'; },
+      foundText() { const n = this.hits().length; return n ? this.days(n) + ' gefunden' : this.q.trim() ? 'Nichts gefunden. Versuch es mit einem anderen Wort.' : 'Noch keine Lieblingstage. Den Stern findest du im Tagebuch unter „Was sonst noch war“.'; },
       searchFor(w) { this.openArchive(); this.q = w; },
       snippet(e) {
         const ws = terms(this.q);
@@ -2508,7 +2546,8 @@
         if (this.tschickOn && e.tschick != null) chips.push('Tschick: ' + this.tschickLabel(e.tschick) + (e.tschick_tags?.length ? ' · ' + esc(e.tschick_tags.join(', ')) : ''));
         const sec = (c, icon, t, body) => `<div class="pv-sec ${c}"><p class="pv-t">${icon}${t}</p>${body || '<p class="pv-empty">Nicht ausgefüllt.</p>'}</div>`;
         return sec('sun', IC.sun, 'Morgen', list('Dankbar für', e.gratitude) + list('Das macht den Tag großartig', e.great_day) + par('Affirmation', e.affirmation, true))
-          + sec('moon', IC.moon, 'Abend', list('Lief gut', e.went_well) + par('Gutes getan', e.learned) + (chips.length ? `<div class="pv-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''));
+          + sec('moon', IC.moon, 'Abend', list('Lief gut', e.went_well) + par('Gutes getan', e.learned) + (chips.length ? `<div class="pv-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''))
+          + (e.note || e.is_favorite ? sec('extra', e.is_favorite ? `<span class="fav">${IC.star}</span>` : '', e.is_favorite ? 'Lieblingstag' : 'Notiz', e.note ? `<p class="pv-v">${h(e.note)}</p>` : ' ') : '');
       },
 
       // Lesefenster
@@ -2570,6 +2609,7 @@
             fmt(e.entry_date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), '-'.repeat(40),
             ...list('Dankbar für', e.gratitude), ...list('Das macht den Tag großartig', e.great_day), ...(e.affirmation ? ['Affirmation: ' + e.affirmation] : []),
             ...list('Lief gut', e.went_well), ...(e.learned ? ['Gutes getan: ' + e.learned] : []),
+            ...(e.note ? ['Notiz: ' + e.note.replace(/\r?\n/g, '\r\n')] : []), ...(e.is_favorite ? ['Lieblingstag'] : []),
             ...(e.mood ? ['Stimmung: ' + this.moods[e.mood - 1].label] : []), ...(e.energy ? ['Energie: ' + this.energyLabels[e.energy - 1]] : []),
             ...(e.drank_enough != null || e.drank_alcohol ? ['Getrunken: ' + this.drinkLabel(e)] : []),
             ...(e.tschick != null ? ['Tschick: ' + this.tschickLabel(e.tschick) + (e.tschick_tags?.length ? ' (' + e.tschick_tags.join(', ') + ')' : '')] : []),
@@ -2720,7 +2760,7 @@
         }
         const words = Object.values(seen).filter(w => w.n > 1).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t)).slice(0, 14);
 
-        return { days: list.length, mood, energy, points, ticks, charts, kpis, week, weekText, links, words, best: list.filter(e => e.mood === 5).slice(0, 6) };
+        return { days: list.length, mood, energy, points, ticks, charts, kpis, week, weekText, links, words, best: [...list.filter(e => e.is_favorite), ...list.filter(e => e.mood === 5 && !e.is_favorite)].slice(0, 6) };  // Lieblingstage zuerst
       },
 
       // Kalender

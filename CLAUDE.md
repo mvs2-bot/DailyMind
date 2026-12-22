@@ -68,12 +68,12 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 - Gemeinsames Core-Projekt; Client: `supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)`.
 - **Schema liegt ausschließlich im Repo `supabase-core`** (Präfix `dailymind_`). Schemaänderung = dort neue
   Migration + Test, eigener Commit dort. Migrationen bisher: `…_dailymind_core`, `…_dailymind_push`,
-  `…_dailymind_push_vapid`, `…_dailymind_tschick`, `…_dailymind_drinks`, `…_dailymind_push_streak`
+  `…_dailymind_push_vapid`, `…_dailymind_tschick`, `…_dailymind_drinks`, `…_dailymind_push_streak`, `…_dailymind_note`
   (dazu `…_streak_repair`). Edge Function `dailymind-push`.
 - Tabellen/RPCs im Client:
   - `dailymind_entries` – ein Eintrag je User und Tag (`unique (user_id, entry_date)`). Felder:
     `gratitude[]`, `great_day[]`, `affirmation`, `morning_done_at`, `went_well[]`, `learned`, `mood 1–5`,
-    `energy 1–5`, `evening_done_at`, `tschick`, `tschick_tags[]`, `drank_enough`, `drank_alcohol`.
+    `energy 1–5`, `evening_done_at`, `tschick`, `tschick_tags[]`, `drank_enough`, `drank_alcohol`, `note` (max. 5000), `is_favorite`.
   - `dailymind_push_settings` – Erinnerungen (`morning_/evening_/streak_enabled` + Zeiten, `tschick_enabled`, `drinks_enabled`).
   - `dailymind_push_subscriptions` – Push-Abo je Gerät (über `push.js`).
   - `overall_profiles` (Name, `avatar_path` → Storage-Bucket `avatars`), RPC `overall_app_role(p_app)`,

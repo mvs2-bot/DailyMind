@@ -21,6 +21,7 @@ sowie Stimmung und Energie. Mit Archiv (Liste, Kalender, Suche), Rückblick und 
 Ein Eintrag pro User und Tag (`unique (user_id, entry_date)`):
 
 - **Morgen:** `gratitude text[]` (max. 3), `great_day text[]` (max. 3), `affirmation text`, `morning_done_at`
+- **Tag:** `note text` (freie Notiz), `is_favorite` (Lieblingstag)
 - **Abend:** `went_well text[]` (max. 3), `learned text`, `mood 1–5`, `energy 1–5`, `evening_done_at`
 
 ## Sicherheit
@@ -62,11 +63,12 @@ Ein Eintrag pro User und Tag (`unique (user_id, entry_date)`):
 ## Rückblick
 
 - Je Monat oder Jahr: Verlauf von Stimmung und Energie, Zahlen, Stimmung nach Wochentag, wiederkehrende Worte und
-  die strahlenden Tage. Vergleiche (z. B. mit/ohne Morgenroutine) erscheinen erst ab vier Tagen auf beiden Seiten.
+  besondere Tage (Lieblingstage und strahlende Tage). Vergleiche (z. B. mit/ohne Morgenroutine) erscheinen erst ab vier Tagen auf beiden Seiten.
 - Alles wird im Browser aus den eigenen Einträgen berechnet, nichts davon wird zusätzlich gespeichert.
 
 ## Kleine Helfer im Tagebuch
 
+- „Was sonst noch war“ ist eine freie Notiz zum Tag. Der Stern daneben markiert Lieblingstage, das Archiv filtert danach.
 - Leere Felder zeigen täglich wechselnde Schreibanstöße (`IDEEN` in `sprueche.js`).
 - Am Handy stehen abends die Vorhaben vom Morgen oben. „Geklappt“ übernimmt sie in „Was lief heute gut?“.
 - Unter dem Tagebuch (am Rechner in der Seitenleiste) erinnern bis zu zwei Einträge an denselben Tag vor Jahren,
