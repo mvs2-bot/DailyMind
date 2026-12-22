@@ -2,7 +2,7 @@
 
 Ein minimalistisches, accountbasiertes Tagebuch im Stil des 6-Minuten-Tagebuchs:
 morgens Dankbarkeit, Tagesfokus und Affirmation, abends kleine Erfolge, Gelerntes
-sowie Stimmung und Energie. Mit Archiv (Liste und Kalender) und Dark Mode.
+sowie Stimmung und Energie. Mit Archiv (Liste, Kalender, Suche), Rückblick und Dark Mode.
 
 ## Aufbau
 
@@ -55,6 +55,23 @@ Ein Eintrag pro User und Tag (`unique (user_id, entry_date)`):
 - Das Archiv öffnet immer in der Kalenderansicht. Die Listenansicht ist einen Klick entfernt.
 - In der Liste hat jeder Eintrag rechts einen Papierkorb. Nach einer kurzen Sicherheitsabfrage wird
   genau dieser eine Tag gelöscht (nur eigene Einträge, abgesichert über RLS).
+
+- Die Suche findet Tage, an denen alle eingegebenen Wörter vorkommen, und hebt die Treffer hervor.
+- Ein Tipp auf einen Tag öffnet ihn zum Lesen (am Rechner in der Vorschau). „Bearbeiten“ führt ins Tagebuch.
+
+## Rückblick
+
+- Je Monat oder Jahr: Verlauf von Stimmung und Energie, Zahlen, Stimmung nach Wochentag, wiederkehrende Worte und
+  die strahlenden Tage. Vergleiche (z. B. mit/ohne Morgenroutine) erscheinen erst ab vier Tagen auf beiden Seiten.
+- Alles wird im Browser aus den eigenen Einträgen berechnet, nichts davon wird zusätzlich gespeichert.
+
+## Kleine Helfer im Tagebuch
+
+- Leere Felder zeigen täglich wechselnde Schreibanstöße (`IDEEN` in `sprueche.js`).
+- Am Handy stehen abends die Vorhaben vom Morgen oben. „Geklappt“ übernimmt sie in „Was lief heute gut?“.
+- Unter dem Tagebuch (am Rechner in der Seitenleiste) erinnern bis zu zwei Einträge an denselben Tag vor Jahren,
+  Monaten oder einer Woche.
+- „Tagebuch exportieren“ (Profil bzw. Kontomenü) sichert alle Einträge als lesbare Textdatei.
 
 ## Push-Erinnerungen
 

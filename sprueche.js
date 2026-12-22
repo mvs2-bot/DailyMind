@@ -214,3 +214,36 @@ const SPRUECHE = {
     ],
   },
 };
+
+/* Schreibanstöße: stehen blass in leeren Feldern und wechseln täglich (idea() in index.html).
+   Kurz halten (bis etwa 34 Zeichen), damit sie am Handy in eine Zeile passen. */
+const IDEEN = {
+  gratitude: [
+    'Ein Mensch, der dir guttut', 'Etwas ganz Kleines von gestern', 'Etwas in deinem Zuhause',
+    'Etwas, das dein Körper kann', 'Ein Geruch oder Geschmack', 'Jemand, der dir geholfen hat',
+    'Etwas, auf das du dich freust', 'Ein Ort, an dem du gern bist', 'Etwas, das selbstverständlich wirkt',
+    'Ein Lied, ein Buch, ein Film', 'Etwas draußen in der Natur', 'Etwas, das du gelernt hast',
+    'Ein Gespräch, das gut war', 'Etwas, das dich zum Lachen bringt', 'Eine Erinnerung, die wärmt',
+    'Etwas, das heute leicht ist', 'Ein Gegenstand, den du magst', 'Jemand aus deiner Familie',
+    'Etwas, das besser wurde', 'Eine Pause, die gutgetan hat', 'Etwas am heutigen Morgen',
+  ],
+  great_day: [
+    'Eine Sache, die heute fertig wird', 'Zeit mit einem lieben Menschen', 'Etwas nur für dich',
+    'Zehn Minuten an der frischen Luft', 'Etwas, das du lange aufschiebst', 'Ein gutes Essen',
+    'Eine echte Pause', 'Jemandem eine Freude machen', 'Früh genug Feierabend',
+    'Ein bisschen Bewegung', 'Ein Anruf, der überfällig ist', 'Etwas in Ruhe zu Ende bringen',
+    'Ein aufgeräumtes Eck', 'Weniger Handy, mehr Moment', 'Etwas zum ersten Mal',
+    'Musik, die dich trägt', 'Ein Nein, das dir guttut', 'Ein ruhiger Abend',
+  ],
+  went_well: [
+    'Etwas, das du geschafft hast', 'Ein schöner Moment', 'Etwas, das leichter war als gedacht',
+    'Eine gute Entscheidung', 'Etwas, worüber du gelacht hast', 'Ein nettes Wort',
+    'Etwas, das du erledigt hast', 'Ein Moment der Ruhe', 'Etwas, das dich überrascht hat',
+    'Etwas, worauf du stolz bist', 'Eine Begegnung', 'Etwas, das gut geschmeckt hat',
+    'Ein Schritt nach vorn', 'Etwas, das du ausgehalten hast', 'Zeit, die gut genutzt war',
+  ],
+  learned: [
+    'Zugehört, geholfen, gelächelt …', 'Ein Kompliment, ein Anruf, eine Nachricht …', 'Jemandem etwas abgenommen …',
+    'Geduld gehabt, Platz gemacht, Danke gesagt …', 'Etwas geteilt, etwas mitgebracht …',
+  ],
+};

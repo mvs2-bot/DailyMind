@@ -354,6 +354,89 @@
     .pv-chips > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--well); font-size: 12px; font-weight: 500; color: var(--ink); }
     .pv-chips .ic { width: 15px; height: 15px; }
 
+    /* Routine vollständig: Häkchen statt Punkt */
+    .ic.full { width: 14px; height: 14px; stroke-width: 2.6; } .ic.full.sun { color: var(--sun); } .ic.full.moon { color: var(--moon); }
+
+    /* Vorhaben vom Morgen (Abend am Handy) */
+    .plan-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 15px; color: var(--ink); }
+    .plan-row + .plan-row { border-top: 1px solid var(--sep); }
+    .plan-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .plan-row .btn { flex: none; gap: 5px; font-size: 13px; }
+    .plan-row .btn:disabled { opacity: 1; background: var(--moon-soft); color: var(--moon); }
+    .plan h3 { margin-bottom: 6px; }
+
+    /* Erinnerungen */
+    .mems { display: grid; gap: 12px; margin-top: 12px; }
+    .memory { display: block; width: 100%; border: 0; text-align: left; transition: background .15s; }
+    .memory span { display: block; }
+    .mem-t { margin-top: 3px; font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+    /* Suche im Archiv */
+    .search { position: relative; flex: 1 1 200px; max-width: 420px; margin-left: auto; color: var(--mute); }
+    .search > .ic { position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; margin-top: -8px; pointer-events: none; }
+    .search input { width: 100%; height: 36px; padding: 0 40px 0 34px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--mute) 14%, transparent); font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none; }
+    .search input::placeholder { color: var(--mute); }
+    .search input::-webkit-search-cancel-button { display: none; }
+    .search button { position: absolute; right: 0; top: 0; bottom: 0; width: 40px; border: 0; background: none; display: grid; place-items: center; }
+    .search button .ic { width: 15px; height: 15px; }
+    .found { margin: 14px 4px 0; font-size: 13px; color: var(--mute); }
+    mark { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--sun) 26%, transparent); color: var(--ink); }
+
+    /* Lesefenster */
+    .read { width: min(560px, calc(100vw - 32px)); max-height: min(760px, calc(100dvh - 48px)); padding: 0; border: 0; border-radius: var(--radius); background: var(--card); color: var(--text); box-shadow: var(--pop); overflow: hidden; }
+    .read::backdrop { background: rgba(0, 0, 0, .36); }
+    .read[open] { animation: fade .16s ease-out both; }
+    .read-in { display: flex; flex-direction: column; max-height: inherit; }
+    .read-head, .read-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 0; }
+    .read-foot { padding: 12px 20px; border-top: 1px solid var(--sep); }
+    .read-head h2 { font-family: var(--serif); font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); line-height: 1.2; }
+    .read .icon-btn { background: var(--well); box-shadow: none; }
+    .read-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 20px; outline: none; }
+    html:has(dialog.read[open]) { overflow: hidden; }
+
+    /* Rückblick */
+    .rb-nav { margin-top: 14px; }
+    .cal-head.rb-nav .icon-btn { background: var(--card); box-shadow: var(--shadow); }
+    .rb { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+    .rb-low { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .rb-none { margin-top: 8px; font-size: 13px; color: var(--mute); }
+    .charts { margin-top: 12px; border-radius: 8px; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+    .chart + .chart { margin-top: 20px; }
+    .ch-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+    .ch-top b { font-weight: 600; color: var(--ink); }
+    .ch-body { display: flex; gap: 12px; margin-top: 12px; }
+    .ch-y { flex: none; width: 54px; display: flex; flex-direction: column; justify-content: space-between; margin: -9px 0; font-size: 12px; color: var(--mute); }
+    .plot { position: relative; flex: 1; min-width: 0; height: 92px; margin-right: 6px; }
+    .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .plot path { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .plot b { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--card); }
+    .plot .grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--sep); }
+    .plot .cross { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--mute); }
+    .chart.mood { --c: var(--p1); } .chart.energy { --c: var(--sun); }
+    .ch-x { position: relative; height: 16px; margin: 10px 6px 0 66px; font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+    .ch-x span { position: absolute; transform: translateX(-50%); }
+    .rb-read { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; min-height: 28px; margin-top: 12px; font-size: 13px; color: var(--mute); }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; text-align: center; font-size: 12px; color: var(--mute); }
+    .week .col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 120px; margin-bottom: 6px; border-bottom: 1px solid var(--sep); }
+    .week b { margin-bottom: 4px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .week i { width: 20px; border-radius: 4px 4px 0 0; background: var(--p1); }
+    .pair { display: grid; gap: 6px; margin-top: 14px; }
+    .pair + .pair { padding-top: 14px; border-top: 1px solid var(--sep); }
+    .pair > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 13px; color: var(--text); }
+    .pair b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+    .pair i { align-self: center; height: 6px; border-radius: 3px; background: var(--well); overflow: hidden; }
+    .pair em { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--mute) 60%, transparent); }
+    .pair .on em { background: var(--p1); }
+    .pair small { min-width: 46px; font-size: 12px; color: var(--mute); text-align: right; }
+    .words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .words button { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 34px; padding: 5px 13px; border: 0; border-radius: 999px; background: var(--well); font-size: 14px; font-weight: 500; color: var(--ink); transition: background .15s; }
+    .words button span { overflow: hidden; text-overflow: ellipsis; }
+    .words small { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+    .rb-best h3 { padding: 16px 16px 8px; }
+    .rb-best button { display: block; width: 100%; padding: 11px 16px; border: 0; border-top: 1px solid var(--sep); background: none; text-align: left; transition: background .15s; }
+    .rb-best .date { display: block; font-weight: 600; color: var(--ink); }
+    .rb-best .snip { display: block; margin-top: 1px; font-size: 13px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     /* Tastenkürzel-Übersicht (Taste ?) */
     .keys-bg { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .32);
       -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overscroll-behavior: contain; }
@@ -375,6 +458,7 @@
       .days button:not(:disabled):hover { background: var(--hover); }
       .pm-item:hover { background: var(--hover); }
       .del:hover { color: var(--danger); }
+      .memory:hover, .rb-best button:hover, .words button:hover { background: var(--hover); }
     }
     /* Ab Tablet hoch (iPad): Morgen und Abend nebeneinander, Seitenleiste erst ab 1024 px */
     @media (min-width: 768px) {
@@ -386,10 +470,19 @@
       .col-head .ic { width: 16px; height: 16px; }
       .col-head.sun .ic { color: var(--sun); } .col-head.moon .ic { color: var(--moon); }
     }
+    @media (min-width: 768px) {
+      .mems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+      .rb { gap: 16px; }
+      .rb-kpi .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .rb-low { display: block; columns: 2; column-gap: 16px; margin-bottom: -16px; }
+      .rb-low > .card { break-inside: avoid; margin-bottom: 16px; }
+      .rb-nav { max-width: 420px; margin-inline: auto; }
+      .plot { height: 120px; }
+    }
     @media (min-width: 768px) and (max-width: 1023.98px) { .wrap { max-width: 800px; padding-inline: 24px; } }
     @media (min-width: 1024px) {
       .wrap { max-width: 1240px; padding-inline: 32px; }
-      .tabs { max-width: 340px; margin-inline: auto; }
+      .tabs { max-width: 440px; margin-inline: auto; }
       .desk { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 22vw, 280px); gap: 24px; align-items: start; }
       .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; position: sticky; top: 76px; }
       /* Eingaben etwas großzügiger als am Handy */
@@ -400,6 +493,13 @@
       .arch-prev { display: block; position: sticky; top: 76px; margin-top: 14px; }
       .entry.sel .line, .entry.sel .open { background: var(--p1-soft); }
       .arch-grid .days button { aspect-ratio: auto; height: 52px; }
+    }
+
+    @media (min-width: 1024px) {
+      .rb { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+      .rb-trend { grid-column: span 2; }
+      .rb-kpi .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rb-low { grid-column: 1 / -1; columns: 3; }
     }
 
     /* Großer Monitor (QHD): etwas breiter und größer, Inhalt bleibt begrenzt */
@@ -422,6 +522,9 @@
       .gate .link { position: relative; }
       .gate .link::after { content: ""; position: absolute; inset: -11px -16px; }
       .side .days button { height: 44px; }
+      .search input { height: 44px; } .search button { width: 44px; }
+      .words button { min-height: 44px; }
+      .rb-read .link { min-height: 44px; }
     }
 
     /* Untere Tab-Leiste: NUR auf dem Handy (< 768 px). Darüber bleibt alles wie bisher. */
@@ -429,7 +532,7 @@
     @media (max-width: 767.98px) {
       /* Schwebende Leiste: abgerundete Karte mit Schatten, aktive Seite als Pille */
       .tabbar { position: fixed; z-index: 45; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px));
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 1fr);
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(4, 1fr);
         height: 62px; padding: 0 6px; border-radius: 22px; background: var(--card);
         box-shadow: 0 8px 28px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .06); }
       .dark .tabbar { background: #2c2c2e; box-shadow: 0 8px 28px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .1); }
@@ -453,6 +556,12 @@
       .day .link { position: relative; }
       .day .link::after { content: ""; position: absolute; inset: -10px -16px; }
       .confirm .btn { padding-inline: 16px; }
+      /* Suche in eigener Zeile, Lesefenster als Blatt von unten */
+      .arch-head { flex-wrap: wrap; }
+      .search { order: 3; flex: 1 0 100%; max-width: none; }
+      .read { width: 100%; max-width: none; max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px)); margin: auto 0 0; border-radius: 22px 22px 0 0; }
+      .read[open] { animation: sheet .24s cubic-bezier(.2, .8, .2, 1) both; }
+      .read-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
       .tabbar .bar-ava .sync-dot.saved { animation: pulse .32s ease-out; }
       main { padding-top: 12px; padding-bottom: calc(62px + 36px + env(safe-area-inset-bottom, 0px)); }
     }
@@ -474,6 +583,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .fade-enter { animation: fade .16s ease-out both; }
     @keyframes fade { from { opacity: 0; } }
+    @keyframes sheet { from { transform: translateY(100%); } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .spin { animation: spin 1.6s linear infinite !important; } }
     @media (prefers-reduced-transparency: reduce) { header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
       .keys-bg { background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -509,6 +619,7 @@
     cloud:    svg('<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>'),
     cloudSun: svg('<path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4M15.9 12.6a4 4 0 0 0-5.9-4.1"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/>'),
     sunDim:   svg('<circle cx="12" cy="12" r="4.5"/><path d="M12 3.5h.01M20.5 12h.01M12 20.5h.01M3.5 12h.01M18 6h.01M18 18h.01M6 18h.01M6 6h.01"/>'),
+    moon:     svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
     sun:      svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'),
   };
 </script>
@@ -554,6 +665,7 @@
           </div>
           <a class="pm-item" href="/" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
           <a class="pm-item" :href="ACCOUNT_URL" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Kontoeinstellungen</a>
+          <button class="pm-item" type="button" role="menuitem" @click="exportDiary()" :disabled="exporting"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg><span x-text="exporting ? 'Wird vorbereitet …' : 'Tagebuch exportieren'"></span></button>
           <a class="pm-item" :href="ADMIN_URL" role="menuitem" x-show="me.role === 'admin'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin-Einstellungen<small>nur Admins</small></a>
           <div class="pm-sep"></div>
           <button class="pm-item danger" type="button" role="menuitem" @click="signOut()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Abmelden</button>
@@ -648,6 +760,7 @@
     <nav class="seg tabs" aria-label="Bereich">
       <button @click="openToday()" :aria-pressed="tab === 'today'" type="button">Tagebuch</button>
       <button @click="openArchive()" :aria-pressed="tab === 'archive'" type="button">Archiv</button>
+      <button @click="openReview()" :aria-pressed="tab === 'review'" type="button">Rückblick</button>
     </nav>
 
     <!-- Ab 1024 px: Tagebuch links, Überblick rechts -->
@@ -689,11 +802,11 @@
       <div class="seg parts" role="group" aria-label="Tageszeit">
         <button @click="part = 'morning'" :aria-pressed="part === 'morning'" type="button">
           <svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
-          Morgen <span x-show="entry.morning_done_at" class="dot sun" title="ausgefüllt"></span>
+          Morgen <span x-show="entry.morning_done_at && !complete('morning')" class="dot sun" title="begonnen"></span><svg x-show="complete('morning')" x-cloak class="ic full sun" viewBox="0 0 24 24" role="img" aria-label="vollständig"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
         </button>
         <button @click="part = 'evening'" :aria-pressed="part === 'evening'" type="button">
           <svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-          Abend <span x-show="entry.evening_done_at" class="dot moon" title="ausgefüllt"></span>
+          Abend <span x-show="entry.evening_done_at && !complete('evening')" class="dot moon" title="begonnen"></span><svg x-show="complete('evening')" x-cloak class="ic full moon" viewBox="0 0 24 24" role="img" aria-label="vollständig"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
         </button>
       </div>
 
@@ -711,7 +824,7 @@
       <div class="routines">
       <!-- Morgenroutine -->
       <div x-show="!loadingEntry && !loadError && (cols || part === 'morning')" class="stack fade-enter" data-part="morning">
-        <p class="col-head sun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Morgen <span x-show="entry.morning_done_at" class="dot sun" title="ausgefüllt"></span></p>
+        <p class="col-head sun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Morgen <span x-show="entry.morning_done_at && !complete('morning')" class="dot sun" title="begonnen"></span><svg x-show="complete('morning')" x-cloak class="ic full sun" viewBox="0 0 24 24" role="img" aria-label="vollständig"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></p>
         <article class="card">
           <div class="card-head">
             <span class="badge-ic sun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4a4.6 4.6 0 0 1 7.5-5.3 4.6 4.6 0 0 1 7.5 5.3z"/></svg></span>
@@ -721,7 +834,7 @@
             <template x-for="(_, i) in entry.gratitude" :key="'g' + i">
               <div class="row">
                 <span class="n" x-text="i + 1"></span>
-                <textarea rows="1" maxlength="500" x-model="entry.gratitude[i]" x-effect="entry.gratitude[i]; grow($el)" @focus="grow($el)" enterkeyhint="next" @keydown.enter.prevent="nextField($el)" @beforeinput="if ($event.inputType === 'insertLineBreak' || $event.inputType === 'insertParagraph') { $event.preventDefault(); nextField($el) }" @input="queueSave()" class="field" placeholder="…" :aria-label="'Dankbar ' + (i + 1)"></textarea>
+                <textarea rows="1" maxlength="500" x-model="entry.gratitude[i]" x-effect="entry.gratitude[i]; grow($el)" @focus="grow($el)" enterkeyhint="next" @keydown.enter.prevent="nextField($el)" @beforeinput="if ($event.inputType === 'insertLineBreak' || $event.inputType === 'insertParagraph') { $event.preventDefault(); nextField($el) }" @input="queueSave()" class="field" :placeholder="idea('gratitude', i)" :aria-label="'Dankbar ' + (i + 1)"></textarea>
               </div>
             </template>
           </div>
@@ -736,7 +849,7 @@
             <template x-for="(_, i) in entry.great_day" :key="'d' + i">
               <div class="row">
                 <span class="n" x-text="i + 1"></span>
-                <textarea rows="1" maxlength="500" x-model="entry.great_day[i]" x-effect="entry.great_day[i]; grow($el)" @focus="grow($el)" enterkeyhint="next" @keydown.enter.prevent="nextField($el)" @beforeinput="if ($event.inputType === 'insertLineBreak' || $event.inputType === 'insertParagraph') { $event.preventDefault(); nextField($el) }" @input="queueSave()" class="field" placeholder="…" :aria-label="'Großartig ' + (i + 1)"></textarea>
+                <textarea rows="1" maxlength="500" x-model="entry.great_day[i]" x-effect="entry.great_day[i]; grow($el)" @focus="grow($el)" enterkeyhint="next" @keydown.enter.prevent="nextField($el)" @beforeinput="if ($event.inputType === 'insertLineBreak' || $event.inputType === 'insertParagraph') { $event.preventDefault(); nextField($el) }" @input="queueSave()" class="field" :placeholder="idea('great_day', i)" :aria-label="'Großartig ' + (i + 1)"></textarea>
               </div>
             </template>
           </div>
@@ -768,7 +881,19 @@
 
       <!-- Abendroutine -->
       <div x-show="!loadingEntry && !loadError && (cols || part === 'evening')" x-cloak class="stack fade-enter" data-part="evening">
-        <p class="col-head moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Abend <span x-show="entry.evening_done_at" class="dot moon" title="ausgefüllt"></span></p>
+        <p class="col-head moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Abend <span x-show="entry.evening_done_at && !complete('evening')" class="dot moon" title="begonnen"></span><svg x-show="complete('evening')" x-cloak class="ic full moon" viewBox="0 0 24 24" role="img" aria-label="vollständig"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></p>
+        <!-- Nur Handy: Morgen steht dort nicht daneben. Ein Tipp übernimmt das Vorhaben in „Was lief heute gut?“ -->
+        <article x-show="!cols && plans().length" class="card plan">
+          <h3>Das hattest du dir vorgenommen</h3>
+          <template x-for="(t, i) in plans()" :key="i">
+            <div class="plan-row">
+              <span x-text="t"></span>
+              <button type="button" x-show="planDone(t) || entry.went_well.some(x => !x.trim())" @click="takePlan(t)" :disabled="planDone(t)" class="btn ghost" :aria-label="planDone(t) ? t + ' ist übernommen' : t + ' hat geklappt, bei „Was lief heute gut?“ eintragen'">
+                <svg x-show="planDone(t)" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span x-text="planDone(t) ? 'Notiert' : 'Geklappt'"></span>
+              </button>
+            </div>
+          </template>
+        </article>
         <article class="card">
           <div class="card-head">
             <span class="badge-ic moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
@@ -781,7 +906,7 @@
             <template x-for="(_, i) in entry.went_well" :key="'w' + i">
               <div class="row">
                 <span class="n" x-text="i + 1"></span>
-                <textarea rows="1" maxlength="500" x-model="entry.went_well[i]" x-effect="entry.went_well[i]; grow($el)" @focus="grow($el)" enterkeyhint="next" @keydown.enter.prevent="nextField($el)" @beforeinput="if ($event.inputType === 'insertLineBreak' || $event.inputType === 'insertParagraph') { $event.preventDefault(); nextField($el) }" @input="queueSave()" class="field" placeholder="…" :aria-label="'Lief gut ' + (i + 1)"></textarea>
+                <textarea rows="1" maxlength="500" x-model="entry.went_well[i]" x-effect="entry.went_well[i]; grow($el)" @focus="grow($el)" enterkeyhint="next" @keydown.enter.prevent="nextField($el)" @beforeinput="if ($event.inputType === 'insertLineBreak' || $event.inputType === 'insertParagraph') { $event.preventDefault(); nextField($el) }" @input="queueSave()" class="field" :placeholder="idea('went_well', i)" :aria-label="'Lief gut ' + (i + 1)"></textarea>
               </div>
             </template>
           </div>
@@ -796,7 +921,7 @@
             </div>
           </div>
           <div class="area">
-            <textarea rows="3" maxlength="2000" x-model="entry.learned" x-effect="entry.learned; grow($el)" @focus="grow($el)" @input="queueSave()" class="field" placeholder="…" aria-label="Gutes getan"></textarea>
+            <textarea rows="3" maxlength="2000" x-model="entry.learned" x-effect="entry.learned; grow($el)" @focus="grow($el)" @input="queueSave()" class="field" :placeholder="idea('learned')" aria-label="Gutes getan"></textarea>
           </div>
         </article>
 
@@ -872,6 +997,16 @@
       </div>
       </div>
 
+      <!-- Erinnerungen: dieser Tag vor Jahren, Monaten oder einer Woche (am Rechner in der Seitenleiste) -->
+      <div class="mems" x-show="!wide && !loadingEntry && memories().length" x-cloak>
+      <template x-for="m in memories()" :key="m.iso">
+        <button type="button" class="card memory" @click="openRead(m.iso)">
+          <span class="eyebrow" x-text="m.label"></span>
+          <span class="mem-t" x-text="m.text"></span>
+        </button>
+      </template>
+      </div>
+
       <!-- Speicherstatus -->
       <p class="status" :class="'st-' + saveState" aria-live="polite">
         <span class="st-ic" aria-hidden="true">
@@ -914,6 +1049,13 @@
         </div>
       </div>
 
+      <template x-for="m in memories()" :key="m.iso">
+        <button type="button" class="card memory" @click="openRead(m.iso)">
+          <span class="eyebrow" x-text="m.label"></span>
+          <span class="mem-t" x-text="m.text"></span>
+        </button>
+      </template>
+
       <article class="card prof-stats">
         <h3 x-text="monthLabel(calMonth)"></h3>
         <div class="stat-grid">
@@ -942,9 +1084,14 @@
     <section x-show="tab === 'archive'" x-cloak class="fade-enter">
       <div class="arch-head">
         <h2>Archiv</h2>
+        <div class="search">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input x-ref="search" type="search" x-model.debounce.150ms="q" placeholder="Tagebuch durchsuchen" aria-label="Tagebuch durchsuchen" autocomplete="off" enterkeyhint="search" @keydown.enter="$el.blur()">
+          <button x-show="q" x-cloak @click="q = ''; $refs.search.focus()" type="button" aria-label="Suche leeren"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
         <div class="seg small" role="group" aria-label="Ansicht">
-          <button @click="archiveMode = 'list'; confirmDelete = null" :aria-pressed="archiveMode === 'list'" type="button">Liste</button>
-          <button @click="archiveMode = 'calendar'; confirmDelete = null" :aria-pressed="archiveMode === 'calendar'" type="button">Kalender</button>
+          <button @click="archiveMode = 'list'; confirmDelete = null" :aria-pressed="listOn()" type="button">Liste</button>
+          <button @click="archiveMode = 'calendar'; q = ''; confirmDelete = null" :aria-pressed="!listOn()" type="button">Kalender</button>
         </div>
       </div>
 
@@ -960,7 +1107,8 @@
       <div class="arch-grid">
       <div>
       <!-- Liste -->
-      <div x-show="!archiveLoading && archiveMode === 'list'">
+      <div x-show="!archiveLoading && listOn()">
+        <p x-show="q.trim() && archive.length" class="found" role="status" x-text="foundText()"></p>
         <template x-for="group in archiveByMonth()" :key="group.key">
           <div>
             <p class="group-label" x-text="group.label"></p>
@@ -971,8 +1119,7 @@
                     <button @click="pickArchive(e.entry_date)" type="button" class="open">
                       <span class="txt">
                         <span class="date" x-text="shortDate(e.entry_date)"></span>
-                        <span x-show="e.affirmation" class="snip q" x-text="'„' + e.affirmation + '“'"></span>
-                        <span x-show="!e.affirmation && firstFilled(e)" class="snip" x-text="firstFilled(e)"></span>
+                        <span class="snip" :class="!q.trim() && e.affirmation && 'q'" x-html="snippet(e)"></span>
                       </span>
                       <span class="meta">
                         <span x-show="e.morning_done_at" class="dot sun" title="Morgen"></span>
@@ -1003,7 +1150,7 @@
       </div>
 
       <!-- Kalender -->
-      <div x-show="!archiveLoading && !archiveError && archiveMode === 'calendar'" x-cloak class="card cal">
+      <div x-show="!archiveLoading && !archiveError && !listOn()" x-cloak class="card cal">
         <div class="cal-head">
           <button @click="shiftMonth(-1)" class="icon-btn" type="button" aria-label="Vorheriger Monat">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
@@ -1053,40 +1200,111 @@
               <button @click="goTo(pvRow().entry_date)" type="button" class="btn ghost">Bearbeiten</button>
             </div>
 
-            <div class="pv-sec sun">
-              <p class="pv-t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Morgen</p>
-              <p x-show="!pvRow().morning_done_at" class="pv-empty">Nicht ausgefüllt.</p>
-              <template x-if="pvRow().gratitude?.length">
-                <div><h4>Dankbar für</h4><ol><template x-for="(t, i) in pvRow().gratitude" :key="i"><li x-text="t"></li></template></ol></div>
-              </template>
-              <template x-if="pvRow().great_day?.length">
-                <div><h4>Das macht den Tag großartig</h4><ol><template x-for="(t, i) in pvRow().great_day" :key="i"><li x-text="t"></li></template></ol></div>
-              </template>
-              <template x-if="pvRow().affirmation">
-                <div><h4>Affirmation</h4><p class="pv-v q" x-text="'„' + pvRow().affirmation + '“'"></p></div>
-              </template>
-            </div>
-
-            <div class="pv-sec moon">
-              <p class="pv-t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Abend</p>
-              <p x-show="!pvRow().evening_done_at" class="pv-empty">Nicht ausgefüllt.</p>
-              <template x-if="pvRow().went_well?.length">
-                <div><h4>Lief gut</h4><ol><template x-for="(t, i) in pvRow().went_well" :key="i"><li x-text="t"></li></template></ol></div>
-              </template>
-              <template x-if="pvRow().learned">
-                <div><h4>Gutes getan</h4><p class="pv-v" x-text="pvRow().learned"></p></div>
-              </template>
-              <div class="pv-chips" x-show="pvRow().mood || pvRow().energy || (drinksOn && (pvRow().drank_enough != null || pvRow().drank_alcohol)) || (tschickOn && pvRow().tschick != null)">
-                <span x-show="pvRow().mood"><span x-html="moodIcon(pvRow().mood)" style="display:contents"></span><span x-text="moods.find(m => m.value === pvRow().mood)?.label"></span></span>
-                <span x-show="pvRow().energy" x-text="'Energie: ' + energyLabels[(pvRow().energy || 1) - 1]"></span>
-                <span x-show="drinksOn && (pvRow().drank_enough != null || pvRow().drank_alcohol)" x-text="'Getrunken: ' + drinkLabel(pvRow())"></span>
-                <span x-show="tschickOn && pvRow().tschick != null" x-text="'Tschick: ' + tschickLabel(pvRow().tschick ?? 0)"></span>
-              </div>
-            </div>
+            <div x-html="dayHtml(pvRow())"></div>
           </div>
         </template>
       </article>
       </div>
+    </section>
+
+    <!-- -------------------------- Rückblick -------------------------- -->
+    <section x-show="tab === 'review'" x-cloak class="fade-enter">
+      <div class="arch-head">
+        <h2>Rückblick</h2>
+        <div class="seg small" role="group" aria-label="Zeitraum">
+          <button @click="rbSetMode('month')" :aria-pressed="rbMode === 'month'" type="button">Monat</button>
+          <button @click="rbSetMode('year')" :aria-pressed="rbMode === 'year'" type="button">Jahr</button>
+        </div>
+      </div>
+      <div class="cal-head rb-nav">
+        <button @click="rbShift(-1)" :disabled="!rbCan(-1)" class="icon-btn" type="button" :aria-label="rbMode === 'month' ? 'Vorheriger Monat' : 'Vorheriges Jahr'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <b x-text="rbLabel()" aria-live="polite"></b>
+        <button @click="rbShift(1)" :disabled="!rbCan(1)" class="icon-btn" type="button" :aria-label="rbMode === 'month' ? 'Nächster Monat' : 'Nächstes Jahr'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+
+      <div x-show="archiveLoading" x-cloak class="card skel list-skel" aria-busy="true" aria-label="Rückblick wird geladen"><i></i><i></i><i></i><i></i></div>
+      <div x-show="archiveError && !archiveLoading" x-cloak class="card load-err" role="alert">
+        <p>Der Rückblick konnte nicht geladen werden. Bitte prüfe deine Verbindung.</p>
+        <button @click="loadArchive()" type="button" class="btn">Erneut versuchen</button>
+      </div>
+      <p x-show="!archiveLoading && !archiveError && !rb().days" class="empty">In diesem Zeitraum gibt es noch keine Einträge.</p>
+
+      <template x-if="tab === 'review' && !archiveLoading && rb().days">
+        <div class="rb">
+          <!-- Verlauf: zwei kleine Diagramme mit gleicher Zeitachse, Antippen zeigt den Wert -->
+          <article class="card rb-trend">
+            <h3>Stimmung und Energie</h3>
+            <p x-show="!rb().mood.n && !rb().energy.n" class="rb-none">Noch keine Angaben. Stimmung und Energie trägst du in der Abendroutine ein.</p>
+            <div x-show="rb().mood.n || rb().energy.n" class="charts" tabindex="0" role="group" aria-label="Verlauf. Mit den Pfeiltasten durch die Werte gehen."
+                 @pointerdown="rbPoint($event)" @pointermove="($event.pointerType === 'mouse' || $event.buttons) && rbPoint($event)" @pointerleave="$event.pointerType === 'mouse' && (rbSel = null)"
+                 @keydown.left.prevent.stop="rbStep(-1)" @keydown.right.prevent.stop="rbStep(1)">
+              <template x-for="c in rb().charts" :key="c.key">
+                <div class="chart" :class="c.key">
+                  <div class="ch-top"><b x-text="c.title"></b><span x-text="c.read(rbSel)"></span></div>
+                  <div class="ch-body">
+                    <div class="ch-y" aria-hidden="true"><span x-text="c.top"></span><span x-text="c.bottom"></span></div>
+                    <div class="plot">
+                      <i class="grid" style="top:0"></i><i class="grid" style="top:50%"></i><i class="grid" style="top:100%"></i>
+                      <i class="cross" x-show="rbSel !== null" :style="{ left: rbX(rbSel ?? 0) + '%' }"></i>
+                      <div x-html="c.html"></div>
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <div class="ch-x" aria-hidden="true"><template x-for="t in rb().ticks" :key="t.i"><span :style="'left:' + rbX(t.i) + '%'" x-text="t.t"></span></template></div>
+            </div>
+            <p class="rb-read" x-show="rb().mood.n || rb().energy.n">
+              <span x-text="rbSel === null ? (rbMode === 'month' ? 'Tippe auf einen Tag, um ihn genauer zu sehen.' : 'Durchschnitt je Monat. Tippe auf einen Monat für Details.') : rb().points[rbSel].label" aria-live="polite"></span>
+              <button x-show="rbLast !== null && rb().points[rbLast]?.has" @click="rbOpen()" type="button" class="link" x-text="rbMode === 'month' ? (rb().points[rbLast]?.short + ' lesen') : (rb().points[rbLast]?.short + ' öffnen')"></button>
+            </p>
+          </article>
+
+          <article class="card prof-stats rb-kpi">
+            <h3>In Zahlen</h3>
+            <div class="stat-grid"><template x-for="k in rb().kpis" :key="k.label"><div><b x-text="k.value"></b><span x-text="k.label"></span></div></template></div>
+          </article>
+
+          <div class="rb-low">
+          <article class="card">
+            <h3>Stimmung nach Wochentag</h3>
+            <p class="hint" x-text="rb().weekText"></p>
+            <div class="week" role="list">
+              <template x-for="w in rb().week" :key="w.name">
+                <div role="listitem" :aria-label="w.name + ': ' + (w.n ? num(w.avg) + ' von 5, ' + days(w.n) : 'keine Angabe')" :title="w.n ? days(w.n) : ''">
+                  <span class="col"><b x-text="w.n ? num(w.avg) : ''"></b><i :style="'height:' + (w.n ? w.avg * 16 : 0) + '%'"></i></span>
+                  <span x-text="w.name.slice(0, 2)"></span>
+                </div>
+              </template>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Worte, die wiederkehren</h3>
+            <p class="hint" x-text="rb().words.length ? 'Aus deiner Dankbarkeit und deinen Erfolgen. Antippen zeigt die Tage.' : 'Sobald sich Worte in deinen Einträgen wiederholen, stehen sie hier.'"></p>
+            <div class="words"><template x-for="w in rb().words" :key="w.t"><button type="button" @click="searchFor(w.t)" :aria-label="w.t + ', an ' + w.n + ' Tagen'"><span x-text="w.t"></span><small x-text="w.n"></small></button></template></div>
+          </article>
+
+          <article class="card">
+            <h3>Stimmung im Vergleich</h3>
+            <p class="hint" x-text="rb().links.length ? 'Durchschnitt von 1 bis 5. Ein Unterschied heißt nicht, dass das eine das andere auslöst.' : 'Dafür braucht es je mindestens vier Tage zum Vergleichen, mit eingetragener Stimmung.' + (rbMode === 'month' ? ' Im Jahr klappt es meist eher.' : '')"></p>
+            <template x-for="l in rb().links" :key="l.yes">
+              <div class="pair">
+                <template x-for="r in [{ t: l.yes, ...l.a, on: true }, { t: l.no, ...l.b, on: false }]" :key="r.t">
+                  <div :class="r.on && 'on'"><span x-text="r.t"></span><b x-text="num(r.avg)"></b><i><em :style="'width:' + r.avg * 20 + '%'"></em></i><small x-text="days(r.n)"></small></div>
+                </template>
+              </div>
+            </template>
+          </article>
+
+          <article class="card list rb-best" x-show="rb().best.length">
+            <h3>Strahlende Tage</h3>
+            <template x-for="e in rb().best" :key="e.entry_date">
+              <button type="button" @click="openRead(e.entry_date)"><span class="date" x-text="shortDate(e.entry_date)"></span><span class="snip" x-text="(e.went_well || []).join(' · ') || firstFilled(e) || e.learned || ''"></span></button>
+            </template>
+          </article>
+          </div>
+        </div>
+      </template>
     </section>
 
     <!-- ---------------- Profil (nur Handy): Kontomenü als Seite ---------------- -->
@@ -1116,6 +1334,7 @@
         </div>
         <a class="pm-item" href="/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
         <a class="pm-item" :href="ACCOUNT_URL"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Kontoeinstellungen</a>
+        <button class="pm-item" type="button" @click="exportDiary()" :disabled="exporting"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg><span x-text="exporting ? 'Wird vorbereitet …' : 'Tagebuch exportieren'"></span></button>
         <a class="pm-item" :href="ADMIN_URL" x-show="me.role === 'admin'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin-Einstellungen<small>nur Admins</small></a>
         <div class="pm-sep"></div>
         <button class="pm-item danger" type="button" @click="signOut()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Abmelden</button>
@@ -1150,9 +1369,29 @@
 <nav class="tabbar" aria-label="Navigation" x-show="view === 'app'" x-cloak>
   <button type="button" @click="openToday()" :aria-current="tab === 'today' ? 'page' : null"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6"/></svg>Tagebuch</button>
   <button type="button" @click="openArchive()" :aria-current="tab === 'archive' ? 'page' : null"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Archiv</button>
+  <button type="button" @click="openReview()" :aria-current="tab === 'review' ? 'page' : null"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v14.5A1.5 1.5 0 0 0 5.5 20H20"/><path d="m7.5 14.5 3.5-4 3 2.5L19 7"/></svg>Rückblick</button>
   <button type="button" @click="openProfile()" :aria-current="tab === 'profile' ? 'page' : null">
     <span class="pm-ava bar-ava" :style="'background:' + me.color"><template x-if="me.photo"><img :src="me.photo" alt=""></template><span x-show="!me.photo" x-text="me.initials"></span><span class="sync-dot" :class="syncLevel() + (saveState === 'saved' ? ' saved' : '')"></span></span>Profil</button>
 </nav>
+
+<!-- Tag lesen: am Handy Blatt von unten, sonst mittig -->
+<dialog x-ref="read" class="read" aria-labelledby="readTitle" @click.self="$el.close()" @close="read = null" @keydown.left.prevent="stepRead(1)" @keydown.right.prevent="stepRead(-1)">
+  <div class="read-in">
+    <div class="read-head">
+      <div>
+        <p class="eyebrow" x-text="read ? weekday(read) : ''"></p>
+        <h2 id="readTitle" x-text="read ? longDate(read) + ' ' + read.slice(0, 4) : ''"></h2>
+      </div>
+      <button @click="$refs.read.close()" type="button" class="icon-btn" aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="read-body" x-ref="readBody" tabindex="-1" autofocus x-html="readRow() ? dayHtml(readRow()) : ''"></div>
+    <div class="read-foot">
+      <button @click="stepRead(1)" :disabled="!readNext(1)" type="button" class="icon-btn" aria-label="Früherer Eintrag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button @click="const d = read; $refs.read.close(); goTo(d)" type="button" class="btn">Bearbeiten</button>
+      <button @click="stepRead(-1)" :disabled="!readNext(-1)" type="button" class="icon-btn" aria-label="Späterer Eintrag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</dialog>
 
 <!-- Tastenkürzel (Taste ?) -->
 <div class="keys-bg" x-show="keysOpen" x-cloak x-transition.opacity.duration.150ms @click.self="keysOpen = false">
@@ -1162,10 +1401,11 @@
       <button x-ref="keysClose" @click="keysOpen = false" type="button" class="icon-btn" aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <dl>
-      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Vorheriger / nächster Tag, im Archiv voriger / nächster Eintrag</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Vorheriger / nächster Tag, im Archiv Eintrag, im Rückblick Zeitraum</dd>
       <dt><kbd>H</kbd></dt><dd>Zu heute</dd>
       <dt><kbd>M</kbd> <kbd>A</kbd></dt><dd>In die Morgen- bzw. Abendroutine schreiben</dd>
-      <dt><kbd>1</kbd> <kbd>2</kbd></dt><dd>Tagebuch / Archiv</dd>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Tagebuch / Archiv / Rückblick</dd>
+      <dt><kbd>/</kbd></dt><dd>Tagebuch durchsuchen</dd>
       <dt><kbd>Strg</kbd> <kbd>S</kbd></dt><dd>Sofort speichern</dd>
       <dt><kbd>Esc</kbd></dt><dd>Textfeld verlassen, danach greifen die Kürzel</dd>
       <dt><kbd>?</kbd></dt><dd>Diese Übersicht</dd>
@@ -1211,6 +1451,26 @@
     return { title: titles[n % titles.length], text: texts[n % texts.length] };
   };
 
+  // Text sicher in HTML einsetzen, Suchtreffer dabei hervorheben
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const terms = q => q.toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
+  const markHits = (t, ws) => {
+    if (!ws.length) return esc(t);
+    const re = new RegExp('(' + ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'giu');
+    return String(t).split(re).map((x, i) => i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x)).join('');
+  };
+  const rowTexts = e => [...(e.gratitude || []), ...(e.great_day || []), e.affirmation, ...(e.went_well || []), e.learned].filter(Boolean);
+
+  // Rückblick: Hauptwörter zählen. Im Deutschen großgeschrieben; das erste Wort nicht, wenn gleich noch eins folgt („Guter Kaffee“) oder es ein Partizip ist („Gekocht“)
+  const STOP = new Set('ich du er sie es wir ihr mein meine meinen meinem meiner dein deine der die das den dem des ein eine einen einem einer kein keine mit ohne für von vom bei beim zum zur im in am an auf aus nach vor über unter um dass weil wenn als und oder aber auch nicht nur noch sehr viel viele mehr endlich heute gestern morgen wieder habe hatte bin war kann konnte gut gute guter gutes schön schöne schöner schönes alles etwas nichts zeit tag tage'.split(' '));
+  const big = x => /^\p{Lu}/u.test(x || '');
+  const nouns = t => {
+    const w = t.match(/[\p{L}][\p{L}-]*/gu) || [];
+    if (w.length === 1 && !big(w[0])) return w[0].length > 2 && !STOP.has(w[0].toLowerCase()) ? w : [];
+    return w.filter((x, i) => big(x) && x.length > 2 && !STOP.has(x.toLowerCase()) && !(i === 0 && (big(w[1]) || /^ge.+t$/i.test(x) && !/(heit|keit|icht|bet|bot|rät)$/.test(x))));
+  };
+  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+
   // Hängt eine Abfrage (schwaches Netz, App aus dem Hintergrund), gilt sie nach ms als Netzfehler
   const withTimeout = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
   const mobileMq = matchMedia('(max-width: 767.98px)');
@@ -1248,6 +1508,8 @@
       return line ? parseInt(line.split(':')[1], 10) || 0 : 0;
     } catch (e) { return 0; }
   }
+
+  let rbMemo = null;  // Zwischenspeicher von rb(), bewusst außerhalb von Alpine
 
   function dailyMind() {
     return {
@@ -1306,6 +1568,16 @@
       confirmDelete: null,        // id des Eintrags mit offener Sicherheitsabfrage
       archSel: null,              // Datum des Eintrags in der Vorschau (nur Rechner)
       deleting: false,
+      archRev: 0,                 // zählt Speichern/Löschen: erkennt, ob ein laufendes Laden schon veraltet ist
+      q: '',                      // Suchbegriff
+      read: null,                 // Datum im Lesefenster
+      exporting: false,
+
+      // Rückblick
+      rbMode: 'month',            // month | year
+      rbAt: toISO(new Date()).slice(0, 7),  // „2026-12“ oder „2026“
+      rbSel: null,                // gewählter Punkt im Verlauf
+      rbLast: null,               // zuletzt gewählter Punkt (für den Knopf darunter)
       calMonth: toISO(new Date()).slice(0, 7),
 
       moods: [
@@ -1360,12 +1632,15 @@
         }, 8000);
 
         // Offener Bereich bleibt beim Neuladen erhalten; Profil gibt es nur auf dem Handy
-        try { const t = sessionStorage.getItem('dailymind-tab'); if (t === 'archive' || (mobileMq.matches && t === 'profile')) this.restoreTab = t; } catch (_) {}
+        try { const t = sessionStorage.getItem('dailymind-tab'); if (t === 'archive' || t === 'review' || (mobileMq.matches && t === 'profile')) this.restoreTab = t; } catch (_) {}
         this.$watch('tab', t => { try { sessionStorage.setItem('dailymind-tab', t); } catch (_) {} });
         mobileMq.addEventListener('change', e => { if (!e.matches && this.tab === 'profile') this.tab = 'today'; });
         colsMq.addEventListener('change', e => { this.cols = e.matches; });
         wideMq.addEventListener('change', e => { this.wide = e.matches; if (e.matches && this.view === 'app') this.loadArchive(); });
         window.addEventListener('keydown', e => this.onKey(e));
+        this.$watch('rbSel', v => { if (v !== null) this.rbLast = v; });
+        // Suche am Rechner: Vorschau zeigt den ersten Treffer
+        this.$watch('q', () => { this.confirmDelete = null; if (this.wide && this.q.trim()) this.archSel = this.hits()[0]?.entry_date || null; });
         let keysFrom = null;
         this.$watch('keysOpen', v => {
           if (v) { keysFrom = document.activeElement; this.$nextTick(() => this.$refs.keysClose.focus()); }
@@ -1479,7 +1754,8 @@
         this.date = this.today(); this.followToday = true; this.lastInput = 0;
         this.entry = emptyEntry(); this.base = norm({});
         this.loadingEntry = false; this.loadError = false;
-        this.archive = []; this.archiveLoaded = false; this.archiveError = false; this.archSel = null; this.confirmDelete = null;
+        this.archive = []; this.archiveLoaded = false; this.archiveLoading = false; this.archiveError = false; this.archSel = null; this.confirmDelete = null;
+        this.archRun = null; rbMemo = null; this.q = ''; this.$refs.read.close();
         this.tschickOn = false; this.drinksOn = false; this.keysOpen = false;
         this.tab = 'today';
         this.pushHint = false;
@@ -1557,7 +1833,7 @@
         if (data !== true) { this.view = 'noaccess'; return; }
         try { this.drafts = JSON.parse(localStorage.getItem(this.draftKey())) || {}; } catch (_) { this.drafts = {}; }
         this.view = 'app';
-        if (this.restoreTab) { const t = this.restoreTab; this.restoreTab = null; t === 'archive' ? this.openArchive() : this.openProfile(); }
+        if (this.restoreTab) { const t = this.restoreTab; this.restoreTab = null; ({ archive: () => this.openArchive(), review: () => this.openReview() }[t] || (() => this.openProfile()))(); }
         this.part = autoPart();
         if (this.wide && this.tab === 'today') this.loadArchive();  // für Kalender und Monat in der Seitenleiste
         this.checkPushHint();
@@ -1565,6 +1841,7 @@
         this.loadStreak();
         if (this.hasDrafts()) this.save();  // Rest vom letzten Mal
         await this.loadEntry();
+        if (this.view === 'app' && !this.archiveLoaded) this.loadArchive();  // für Erinnerungen und schnellen Tageswechsel
       },
 
       // ------------------------------------------------------------
@@ -1905,15 +2182,17 @@
         this.tab = 'archive';
         window.scrollTo({ top: 0 });
         this.archiveMode = 'calendar';
+        this.q = '';
         this.confirmDelete = null;
         this.archSel = this.date;
         await this.loadArchive();
         if (!this.pv()) this.archSel = this.archive[0]?.entry_date || null;
       },
-      // Am Rechner zeigt ein Klick den Eintrag in der Vorschau, sonst (oder ohne Eintrag) öffnet er den Tag
+      // Tag mit Eintrag lesen (am Rechner in der Vorschau, sonst im Lesefenster), leeren Tag gleich öffnen
       pickArchive(iso) {
-        if (this.wide && this.archive.some(a => a.entry_date === iso)) { this.archSel = iso; this.confirmDelete = null; }
-        else this.goTo(iso);
+        if (!this.archive.some(a => a.entry_date === iso)) this.goTo(iso);
+        else if (this.wide) { this.archSel = iso; this.confirmDelete = null; }
+        else this.openRead(iso);
       },
       pv() { return this.archSel ? this.archive.find(a => a.entry_date === this.archSel) || null : null; },
       // Für die Vorschau nie null: Alpine wertet innere Ausdrücke beim Ausblenden noch einmal aus
@@ -1921,7 +2200,7 @@
       // Archiv-Vorschau mit ←/→ durchblättern (Liste ist neueste zuerst)
       stepArchive(n) {
         if (!this.wide) return;
-        const next = this.archive[this.archive.findIndex(a => a.entry_date === this.archSel) + n];
+        const list = this.hits(), next = list[list.findIndex(a => a.entry_date === this.archSel) + n];
         if (next) { this.archSel = next.entry_date; this.calMonth = next.entry_date.slice(0, 7); }
       },
 
@@ -1939,13 +2218,15 @@
         if (e.target.closest?.('input, textarea, select, [contenteditable]')) { if (k === 'Escape') e.target.blur(); return; }
         if (e.ctrlKey || e.metaKey || e.altKey || this.menuOpen || this.confirmDelete) return;
         const act = {
-          ArrowLeft: () => this.tab === 'today' ? this.shiftDay(-1) : this.tab === 'archive' && this.stepArchive(1),
-          ArrowRight: () => this.tab === 'today' ? this.shiftDay(1) : this.tab === 'archive' && this.stepArchive(-1),
+          ArrowLeft: () => this.tab === 'review' ? this.rbShift(-1) : this.tab === 'today' ? this.shiftDay(-1) : this.tab === 'archive' && this.stepArchive(1),
+          ArrowRight: () => this.tab === 'review' ? this.rbShift(1) : this.tab === 'today' ? this.shiftDay(1) : this.tab === 'archive' && this.stepArchive(-1),
           h: () => { if (this.tab !== 'today' || this.date !== this.today()) this.goTo(this.today()); },
           m: () => this.focusPart('morning'),
           a: () => this.focusPart('evening'),
           1: () => this.openToday(),
           2: () => this.openArchive(),
+          3: () => this.openReview(),
+          '/': () => { if (this.tab !== 'archive') this.openArchive(); this.$nextTick(() => this.$refs.search.focus()); },
           '?': () => { this.keysOpen = true; },
         }[k.length === 1 ? k.toLowerCase() : k];
         if (!act) return;
@@ -1957,24 +2238,44 @@
         this.part = p;
         this.$nextTick(() => document.querySelector(`[data-part="${p}"] textarea`)?.focus());
       },
-      async loadArchive() {
+      // Läuft nie doppelt (Start, Tab-Wechsel und Rückkehr zur App rufen es auf)
+      loadArchive() {
+        if (!this.archRun) {
+          const run = this.fetchArchive().finally(() => { if (this.archRun === run) this.archRun = null; });
+          this.archRun = run;
+        }
+        return this.archRun;
+      },
+      async fetchArchive() {
+        const uid = this.user?.id;
         this.archiveLoading = !this.archiveLoaded;
-        let data = null, error = null;
-        try {
-          ({ data, error } = await withTimeout(this.sb
-            .from('dailymind_entries')
-            .select('*')  // alle Felder, damit die Archiv-Vorschau am Rechner den ganzen Tag zeigt
-            .order('entry_date', { ascending: false })
-            .limit(1000), 15000));
-        } catch (e) { error = e; }
+        let rows, error, rev, tries = 0;
+        do {
+          rev = this.archRev; rows = []; error = null;
+          try {
+            // Der Server liefert höchstens 1000 Zeilen je Anfrage, daher seitenweise
+            for (let from = 0, more = true; more; from += 1000) {
+              const r = await withTimeout(this.sb
+                .from('dailymind_entries')
+                .select('*')
+                .order('entry_date', { ascending: false })
+                .range(from, from + 999), 15000);
+              if (r.error) throw r.error;
+              rows.push(...r.data);
+              more = r.data.length === 1000;
+            }
+          } catch (e) { error = e; }
+          if (this.user?.id !== uid) return;
+        } while (!error && rev !== this.archRev && ++tries < 3);  // währenddessen gespeichert: noch einmal holen
         this.archiveLoading = false;
         if (this.view !== 'app') return;
         if (error) { console.error(error); this.archiveError = !this.archiveLoaded; return; }
         this.archiveError = false;
         this.archiveLoaded = true;
-        this.archive = data.filter(hasContent);  // wieder geleerte Tage zählen nicht
+        this.archive = rows.filter(hasContent);  // wieder geleerte Tage zählen nicht
       },
       upsertArchive(row) {
+        this.archRev++;
         if (!this.archiveLoaded) return;
         const rest = this.archive.filter(a => a.entry_date !== row.entry_date);
         this.archive = hasContent(row) ? [row, ...rest].sort((a, b) => b.entry_date.localeCompare(a.entry_date)) : rest;
@@ -1995,14 +2296,16 @@
         this.deleting = false;
         if (error || !data?.length) { console.error(error); alert('Löschen hat nicht geklappt. Bitte versuch es noch einmal.'); return; }
         this.confirmDelete = null;
+        this.archRev++;
         this.archive = this.archive.filter(a => a.id !== e.id);
-        if (this.archSel === e.entry_date) this.archSel = this.archive[0]?.entry_date || null;
+        if (this.archSel === e.entry_date) this.archSel = this.hits()[0]?.entry_date || null;
         // Ist der Tag gerade im Tagebuch geöffnet, dort ebenfalls leeren
         if (this.date === e.entry_date) { this.entry = emptyEntry(); this.base = norm({}); this.saveState = 'idle'; }
       },
       archiveByMonth() {
         const groups = [];
-        for (const e of this.archive) {
+        if (this.tab !== 'archive' || !this.listOn()) return groups;  // unsichtbar: nichts aufbauen
+        for (const e of this.hits()) {
           const key = e.entry_date.slice(0, 7);
           let g = groups[groups.length - 1];
           if (!g || g.key !== key) groups.push(g = { key, label: this.monthLabel(key), entries: [] });
@@ -2012,6 +2315,237 @@
       },
       firstFilled(e) {
         return (e.gratitude || [])[0] || (e.went_well || [])[0] || (e.great_day || [])[0] || '';
+      },
+
+      // Suche: alle Wörter müssen am selben Tag vorkommen
+      listOn() { return this.archiveMode === 'list' || !!this.q.trim(); },
+      hits() {
+        const ws = terms(this.q);
+        if (!ws.length) return this.archive;
+        return this.archive.filter(e => { const t = rowTexts(e).join('\n').toLocaleLowerCase('de'); return ws.every(w => t.includes(w)); });
+      },
+      foundText() { const n = this.hits().length; return n ? this.days(n) + ' gefunden' : 'Nichts gefunden. Versuch es mit einem anderen Wort.'; },
+      searchFor(w) { this.openArchive(); this.q = w; },
+      snippet(e) {
+        const ws = terms(this.q);
+        if (!ws.length) return e.affirmation ? esc('„' + e.affirmation + '“') : esc(this.firstFilled(e));
+        const t = rowTexts(e).find(x => ws.some(w => x.toLocaleLowerCase('de').includes(w))) || '';
+        const at = Math.max(0, Math.min(...ws.map(w => { const i = t.toLocaleLowerCase('de').indexOf(w); return i < 0 ? Infinity : i; })) - 18);
+        return (at ? '… ' : '') + markHits(t.slice(at), ws);
+      },
+
+      // Ein ganzer Tag zum Lesen (Archiv-Vorschau und Lesefenster). Jeder Text läuft durch esc()/markHits()
+      dayHtml(e) {
+        const ws = this.tab === 'archive' ? terms(this.q) : [], h = t => markHits(t, ws);
+        const list = (t, a) => a?.length ? `<h4>${t}</h4><ol>${a.map(x => `<li>${h(x)}</li>`).join('')}</ol>` : '';
+        const par = (t, x, q) => x ? `<h4>${t}</h4><p class="pv-v${q ? ' q' : ''}">${q ? '„' + h(x) + '“' : h(x)}</p>` : '';
+        const chips = [];
+        if (e.mood) chips.push(this.moodIcon(e.mood) + this.moods[e.mood - 1].label);
+        if (e.energy) chips.push('Energie: ' + this.energyLabels[e.energy - 1]);
+        if (this.drinksOn && (e.drank_enough != null || e.drank_alcohol)) chips.push('Getrunken: ' + this.drinkLabel(e));
+        if (this.tschickOn && e.tschick != null) chips.push('Tschick: ' + this.tschickLabel(e.tschick) + (e.tschick_tags?.length ? ' · ' + esc(e.tschick_tags.join(', ')) : ''));
+        const sec = (c, icon, t, body) => `<div class="pv-sec ${c}"><p class="pv-t">${icon}${t}</p>${body || '<p class="pv-empty">Nicht ausgefüllt.</p>'}</div>`;
+        return sec('sun', IC.sun, 'Morgen', list('Dankbar für', e.gratitude) + list('Das macht den Tag großartig', e.great_day) + par('Affirmation', e.affirmation, true))
+          + sec('moon', IC.moon, 'Abend', list('Lief gut', e.went_well) + par('Gutes getan', e.learned) + (chips.length ? `<div class="pv-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''));
+      },
+
+      // Lesefenster
+      openRead(iso) { this.read = iso; this.confirmDelete = null; this.$refs.read.showModal(); this.$refs.readBody.scrollTop = 0; },
+      readRow() { return this.read ? this.archive.find(a => a.entry_date === this.read) || null : null; },
+      readNext(n) {
+        if (!this.read) return null;
+        const list = this.tab === 'archive' ? this.hits() : this.archive;
+        return list[list.findIndex(a => a.entry_date === this.read) + n] || null;
+      },
+      stepRead(n) {
+        const e = this.readNext(n);
+        if (!e) return;
+        this.read = e.entry_date;
+        this.calMonth = this.read.slice(0, 7);
+        this.$refs.readBody.scrollTop = 0;
+      },
+
+      // Erinnerungen: höchstens zwei Tage von früher, die weitesten zuerst
+      memories() {
+        if (!this.archive.length || this.tab !== 'today') return [];
+        const [y, m, d] = this.date.split('-').map(Number), out = [];
+        const steps = [...Array.from({ length: 15 }, (_, i) => [(15 - i) * 12, 15 - i === 1 ? 'einem Jahr' : `${15 - i} Jahren`]), [6, 'einem halben Jahr'], [3, 'drei Monaten'], [1, 'einem Monat'], [0, 'einer Woche']];
+        for (const [back, label] of steps) {
+          const t = back ? new Date(y, m - 1 - back, d) : new Date(y, m - 1, d - 7);
+          if (back && t.getDate() !== d) continue;  // z. B. 31. gibt es dort nicht
+          const iso = toISO(t), e = this.archive.find(a => a.entry_date === iso);
+          const text = e && (e.went_well?.[0] || e.gratitude?.[0] || e.learned || e.affirmation || e.great_day?.[0]);
+          if (text) out.push({ iso, text, label: (this.date === this.today() ? 'Heute vor ' : 'Vor ') + label });
+          if (out.length === 2) break;
+        }
+        return out;
+      },
+
+      // Vorhaben vom Morgen am Abend abhaken
+      plans() { return clean(this.entry.great_day); },
+      planDone(t) { return this.entry.went_well.some(x => x.trim() === t); },
+      takePlan(t) {
+        const i = this.entry.went_well.findIndex(x => !x.trim());
+        if (i < 0 || this.planDone(t)) return;
+        this.entry.went_well[i] = t;
+        this.queueSave();
+      },
+
+      // Schreibanstoß im leeren Feld, wechselt täglich (IDEEN in sprueche.js)
+      idea(f, i = 0) { const l = IDEEN[f]; return l[(dayNumber(this.date) * 3 + i) % l.length]; },
+
+      // Ganzes Tagebuch als Textdatei: am Handy über „Teilen“, sonst als Download
+      async exportDiary() {
+        if (this.exporting) return;
+        this.exporting = true;
+        try {
+          if (this.hasDrafts()) await this.save();
+          await this.loadArchive();
+          if (!this.archiveLoaded) { alert('Der Export braucht eine Verbindung. Bitte versuch es noch einmal.'); return; }
+          if (!this.archive.length) { alert('Es gibt noch keine Einträge zum Exportieren.'); return; }
+          const list = (t, a) => a?.length ? [t + ':', ...a.map(x => '  - ' + x)] : [];
+          const text = [...this.archive].reverse().map(e => [
+            fmt(e.entry_date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), '-'.repeat(40),
+            ...list('Dankbar für', e.gratitude), ...list('Das macht den Tag großartig', e.great_day), ...(e.affirmation ? ['Affirmation: ' + e.affirmation] : []),
+            ...list('Lief gut', e.went_well), ...(e.learned ? ['Gutes getan: ' + e.learned] : []),
+            ...(e.mood ? ['Stimmung: ' + this.moods[e.mood - 1].label] : []), ...(e.energy ? ['Energie: ' + this.energyLabels[e.energy - 1]] : []),
+            ...(e.drank_enough != null || e.drank_alcohol ? ['Getrunken: ' + this.drinkLabel(e)] : []),
+            ...(e.tschick != null ? ['Tschick: ' + this.tschickLabel(e.tschick) + (e.tschick_tags?.length ? ' (' + e.tschick_tags.join(', ') + ')' : '')] : []),
+          ].join('\r\n')).join('\r\n\r\n');
+          const file = new File(['\ufeffDailyMind, Stand ' + new Date().toLocaleDateString('de-DE') + '\r\n\r\n' + text + '\r\n'], `DailyMind-${this.today()}.txt`, { type: 'text/plain' });
+          if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+            try { await navigator.share({ files: [file] }); return; }
+            catch (e) { if (e.name === 'AbortError') return; }  // sonst normaler Download
+          }
+          const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+          document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        } finally { this.exporting = false; }
+      },
+
+      // ------------------------------------------------------------
+      // Rückblick (rechnet nur mit dem geladenen Archiv, nichts geht an den Server)
+      // ------------------------------------------------------------
+      openReview() {
+        if (this.hasDrafts()) this.save();
+        this.confirmDelete = null;
+        this.tab = 'review';
+        this.rbAt = this.today().slice(0, this.rbMode === 'month' ? 7 : 4);
+        this.rbSel = this.rbLast = null;
+        window.scrollTo({ top: 0 });
+        this.loadArchive();
+      },
+      rbSetMode(m) {
+        if (m === this.rbMode) return;
+        const now = this.today();
+        this.rbMode = m;
+        this.rbAt = m === 'year' ? this.rbAt.slice(0, 4) : this.rbAt === now.slice(0, 4) ? now.slice(0, 7) : this.rbAt + '-12';
+        this.rbSel = this.rbLast = null;
+      },
+      rbMove(n) {
+        if (this.rbMode === 'year') return String(+this.rbAt + n);
+        const [y, m] = this.rbAt.split('-').map(Number);
+        return toISO(new Date(y, m - 1 + n, 1)).slice(0, 7);
+      },
+      rbCan(n) {
+        const to = this.rbMove(n), len = to.length, oldest = this.archive[this.archive.length - 1]?.entry_date || this.today();
+        return n > 0 ? to <= this.today().slice(0, len) : to >= oldest.slice(0, len);
+      },
+      rbShift(n) { if (this.rbCan(n)) { this.rbAt = this.rbMove(n); this.rbSel = this.rbLast = null; } },
+      rbLabel() { return this.rbMode === 'year' ? this.rbAt : this.monthLabel(this.rbAt); },
+      rbX(i) { const n = this.rb().points.length; return n > 1 ? i / (n - 1) * 100 : 50; },
+      rbPoint(ev) {
+        const r = ev.currentTarget.querySelector('.plot').getBoundingClientRect(), n = this.rb().points.length;
+        this.rbSel = Math.max(0, Math.min(n - 1, Math.round((ev.clientX - r.left) / r.width * (n - 1))));
+      },
+      rbStep(n) { const max = this.rb().points.length - 1; this.rbSel = Math.max(0, Math.min(max, this.rbSel === null ? (n > 0 ? 0 : max) : this.rbSel + n)); },
+      rbOpen() {
+        const p = this.rb().points[this.rbLast];
+        if (this.rbMode === 'month') return this.openRead(p.key);
+        this.rbMode = 'month'; this.rbAt = p.key; this.rbSel = this.rbLast = null;
+      },
+      num: v => v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+      days: n => n === 1 ? '1 Tag' : n + ' Tage',
+      // Alles für die Ansicht auf einmal; gemerkt, bis sich Archiv, Zeitraum oder Schalter ändern
+      rb() {
+        const key = [this.rbAt, this.tschickOn, this.drinksOn, this.today()].join(), arch = this.archive;
+        if (rbMemo && rbMemo.key === key && rbMemo.arch === arch) return rbMemo.data;
+        const data = this.rbBuild(arch.filter(e => e.entry_date.startsWith(this.rbAt)));
+        rbMemo = { key, arch, data };
+        return data;
+      },
+      rbBuild(list) {
+        const month = this.rbAt.length === 7, at = this.rbAt, today = this.today();
+        const vals = (l, f) => l.map(e => e[f]).filter(Boolean);
+        const stat = l => ({ n: l.length, avg: mean(l) });
+        const mood = stat(vals(list, 'mood')), energy = stat(vals(list, 'energy'));
+
+        // Punkte der Zeitachse: Tage des Monats bzw. Monate des Jahres
+        const [y, m] = at.split('-').map(Number);
+        const keys = month ? Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => `${at}-${pad(i + 1)}`) : Array.from({ length: 12 }, (_, i) => `${at}-${pad(i + 1)}`);
+        const points = keys.map(k => {
+          const l = list.filter(e => e.entry_date.startsWith(k));
+          return { key: k, has: l.length > 0, n: l.length, mood: stat(vals(l, 'mood')), energy: stat(vals(l, 'energy')),
+            short: month ? fmt(k, { day: 'numeric', month: 'long' }) : fmt(k + '-01', { month: 'long' }),
+            label: month ? fmt(k, { weekday: 'long', day: 'numeric', month: 'long' }) + (l.length ? '' : ': kein Eintrag') : fmt(k + '-01', { month: 'long' }) + ': ' + (l.length ? this.days(l.length) + ' mit Eintrag' : 'kein Eintrag') };
+        });
+        const ticks = (month ? [0, 7, 14, 21, keys.length - 1] : [0, 2, 4, 6, 8, 11]).map(i => ({ i, t: month ? i + 1 + '.' : fmt(keys[i] + '-01', { month: 'short' }).replace('.', '') }));
+
+        // Linie nur zwischen Punkten, die höchstens zwei Schritte auseinanderliegen: Lücken bleiben Lücken
+        const draw = f => {
+          let d = '', dots = '', last = -9;
+          points.forEach((p, i) => {
+            if (!p[f].n) return;
+            const x = (i / (points.length - 1) * 100).toFixed(2), v = ((5 - p[f].avg) / 4 * 100).toFixed(2);
+            d += `${i - last > 2 ? 'M' : 'L'}${x} ${v}`;
+            dots += `<b style="left:${x}%;top:${v}%"></b>`;
+            last = i;
+          });
+          return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>${dots}`;
+        };
+        const word = (labels, s) => month ? labels[Math.round(s.avg) - 1] : `${this.num(s.avg)} · ${labels[Math.round(s.avg) - 1]}`;
+        const chart = (key, title, labels, all, top, bottom) => ({ key, title, top, bottom, html: draw(key),
+          read: i => i === null ? (all.n ? `Ø ${this.num(all.avg)} · ${labels[Math.round(all.avg) - 1]}` : 'keine Angabe') : points[i]?.[key].n ? word(labels, points[i][key]) : 'keine Angabe' });
+        const charts = [chart('mood', 'Stimmung', this.moods.map(x => x.label), mood, 'strahlend', 'schwer'), chart('energy', 'Energie', this.energyLabels, energy, 'voll', 'leer')];
+
+        // Zahlen
+        const span = at === today.slice(0, at.length) ? Math.round((fromISO(today) - fromISO(month ? at + '-01' : at + '-01-01')) / 864e5) + 1 : month ? keys.length : new Date(y, 1, 29).getMonth() === 1 ? 366 : 365;
+        const count = f => list.filter(f).length;
+        const kpis = [
+          { value: list.length, label: `von ${span} Tagen mit Eintrag` },
+          { value: count(e => e.learned), label: 'Tage mit guter Tat' },
+          { value: count(e => e.morning_done_at), label: 'Morgenroutinen' },
+          { value: count(e => e.evening_done_at), label: 'Abendroutinen' },
+        ];
+        const dr = list.filter(e => e.drank_enough != null), ts = list.filter(e => e.tschick != null);
+        if (this.drinksOn && dr.length) kpis.push({ value: dr.filter(e => e.drank_enough).length, label: `von ${this.days(dr.length).replace('Tage', 'Tagen')} genug getrunken` }, { value: count(e => e.drank_alcohol), label: 'Tage mit Alkohol' });
+        if (this.tschickOn && ts.length) kpis.push({ value: ts.filter(e => e.tschick === 0).length, label: `von ${this.days(ts.length).replace('Tage', 'Tagen')} ohne Tschick` }, { value: this.num(mean(ts.map(e => e.tschick))), label: 'Tschick pro Tag im Schnitt' });
+
+        // Wochentage
+        const week = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].map((name, i) => ({ name, ...stat(vals(list.filter(e => (fromISO(e.entry_date).getDay() + 6) % 7 === i), 'mood')) }));
+        const sure = week.filter(w => w.n >= 3).sort((a, b) => b.avg - a.avg);
+        const weekText = !mood.n ? 'Noch keine Stimmung eingetragen.' : sure.length >= 4 && sure[0].avg - sure[1].avg >= .3 ? `Am besten ging es dir ${sure[0].name.toLowerCase()}s.` : 'Durchschnitt von 1 (schwer) bis 5 (strahlend).';
+
+        // Vergleiche: nur mit mindestens vier Tagen auf beiden Seiten
+        const links = [];
+        const cmp = (yes, no, base, f) => {
+          const l = list.filter(e => e.mood && base(e)), a = stat(vals(l.filter(f), 'mood')), b = stat(vals(l.filter(e => !f(e)), 'mood'));
+          if (a.n >= 4 && b.n >= 4) links.push({ yes, no, a, b });
+        };
+        cmp('Mit Morgenroutine', 'Ohne Morgenroutine', () => true, e => e.morning_done_at);
+        cmp('Mit guter Tat', 'Ohne gute Tat', () => true, e => e.learned);
+        if (this.drinksOn) { cmp('Genug getrunken', 'Zu wenig getrunken', e => e.drank_enough != null, e => e.drank_enough); cmp('Ohne Alkohol', 'Mit Alkohol', e => e.drank_enough != null || e.drank_alcohol, e => !e.drank_alcohol); }
+        if (this.tschickOn) cmp('Ohne Tschick', 'Mit Tschick', e => e.tschick != null, e => e.tschick === 0);
+
+        // Worte: je Tag einmal gezählt
+        const seen = {};
+        for (const e of list) {
+          const day = new Map([...(e.gratitude || []), ...(e.went_well || [])].flatMap(nouns).map(w => [w.toLowerCase(), w]));
+          for (const [k, w] of day) { seen[k] = seen[k] || { t: w, n: 0 }; seen[k].n++; if (/^\p{Lu}/u.test(w)) seen[k].t = w; }
+        }
+        const words = Object.values(seen).filter(w => w.n > 1).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t)).slice(0, 14);
+
+        return { days: list.length, mood, energy, points, ticks, charts, kpis, week, weekText, links, words, best: list.filter(e => e.mood === 5).slice(0, 6) };
       },
 
       // Kalender

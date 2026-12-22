@@ -1,6 +1,6 @@
 # CLAUDE.md – DailyMind
 
-Accountbasiertes Tagebuch (6-Minuten-Tagebuch: Morgen-/Abendroutine, Archiv, Tschick-/Getränke-Tracking, Streak).
+Accountbasiertes Tagebuch (6-Minuten-Tagebuch: Morgen-/Abendroutine, Archiv mit Suche, Rückblick, Tschick-/Getränke-Tracking, Streak).
 Läuft auf GitHub Pages unter `/DailyMind/`. Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN.
 Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku: `README.md`.
 
@@ -20,7 +20,7 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | Komplette App: CSS (`<style>`), Markup, Alpine-Komponente `dailyMind()` |
-| `sprueche.js` | `SPRUECHE.morning/evening` mit `titles` + `texts` (je 100), täglich rotierend |
+| `sprueche.js` | `SPRUECHE.morning/evening` mit `titles` + `texts` (je 100), täglich rotierend; `IDEEN` = Schreibanstöße als Platzhalter (`idea()`) |
 | `push.js` | `DailyMindPush` (Web-Push-Abo je Gerät). Wird auch von `/konto.html` (Dashboard-Repo) geladen! |
 | `sw.js` | Service Worker: eigene Dateien network-first (4 s), CDN cache-first, Supabase nie gecacht, Push-Anzeige |
 | `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
@@ -28,18 +28,20 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 | `manifest.json`, `icon.svg`, `icon.png`, `apple-touch-icon.png`, `icons/` | PWA |
 | `docs/` | Screenshots (Handy/Rechner) |
 
-## Aufbau `index.html` (Orientierung, Zeilen ca.)
-- `19–35` Theme-Init vor dem Rendern (`localStorage['overall-theme']`, Fallback `dailymind-theme`).
-- `36–480` CSS (`<style>`): `:root`-Tokens, Dunkel über Klasse `.dark` an `<html>`, Komponenten, Rechner-Layout (`@media (min-width: 1024px)`).
-- `482–488` Skripte: supabase-js `2.45.4`, Alpine `3.14.1` (jsDelivr), `ios-nav.js`, `sprueche.js`, `push.js`, `streak.js`.
-- `497–501` Konfiguration: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `APP_ID = 'dailymind'`.
-- `503–1175` Markup. Views über `view`: `loading`, `config`, `auth`, `offline` (Start ohne Netz), `noaccess`, `app`.
-  Im App-View Tabs über `tab`: `today`, `archive`, `profile`. Mobile Tab-Leiste `nav.tabbar`, Tastenkürzel-Dialog `.keys`.
-- `1177–1250` Helfer: Datum (`toISO`/`fromISO`, immer lokale Zeit, nie UTC), `emptyEntry()`,
-  `EVENING_FROM_HOUR = 15` (ab dann öffnet die Abendroutine), `pickSpruch`, `withTimeout`.
-- `1252–2055` `dailyMind()`: Login, Profil/Avatar, Zugriffsprüfung, Push-Hinweis, Streak, Laden (erst aus `archive`-Cache, dann frisch; sonst Skelett)/Speichern
-  (Tab-/Tageswechsel warten nie auf `save()`)/Löschen,
-  Archiv-Vorschau (`archSel`, `pv()`, `pickArchive`), Tastenkürzel (`onKey`, `focusPart`).
+## Aufbau `index.html` (~2650 Zeilen, Stellen per `grep -n` anspringen)
+- Kopf: Theme-Init vor dem Rendern (`localStorage['overall-theme']`, Fallback `dailymind-theme`), dann `<style>`: `:root`-Tokens,
+  Dunkel über Klasse `.dark` an `<html>`, Komponenten, Media-Blöcke (768 / 1024 / 1600 px, `pointer: coarse`, `< 768 px`).
+- Skripte: supabase-js `2.45.4`, Alpine `3.14.1` (jsDelivr), `ios-nav.js`, `sprueche.js`, `push.js`, `streak.js`. Danach Konfiguration
+  (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `APP_ID = 'dailymind'`) und Symbole `IC`.
+- Markup: Views über `view`: `loading`, `config`, `auth`, `offline` (Start ohne Netz), `noaccess`, `app`. Im App-View Tabs über `tab`:
+  `today`, `archive`, `review`, `profile` (nur Handy). Mobile Leiste `nav.tabbar`, Lesefenster `dialog.read`, Tastenkürzel `.keys`.
+- Helfer: Datum (`toISO`/`fromISO`, immer lokale Zeit, nie UTC), `emptyEntry()`, `EVENING_FROM_HOUR = 15`, `pickSpruch`, `withTimeout`,
+  `esc`/`markHits` (Text sicher in HTML, Suchtreffer), `nouns` (Worte für den Rückblick).
+- `dailyMind()`: Login, Profil, Zugriff, Push-Hinweis, Streak, Laden (erst aus `archive`-Cache, dann frisch; sonst Skelett)/Speichern
+  (Tab-/Tageswechsel warten nie auf `save()`)/Löschen, Archiv, Tastenkürzel (`onKey`), Rückblick (`rb…`), Export (`exportDiary`).
+- `loadArchive()` holt alle Einträge seitenweise (je 1000), auch beim Start im Hintergrund; Suche (`q`, `hits()`), Erinnerungen
+  (`memories()`) und Rückblick (`rb()`, gemerkt in `rbMemo`) rechnen nur lokal damit, ohne eigene Abfragen.
+- `dayHtml(row)` baut den Tag zum Lesen (Archiv-Vorschau ab 1024 px, sonst `dialog.read`) per `x-html`: Texte **nur** über `esc()`/`markHits()`.
 - Ende: Boot-Fehler-Hinweis (`#bootFail`), Service-Worker-Registrierung.
 
 ## Speichern (Regeln, nicht aufweichen)
