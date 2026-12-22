@@ -73,6 +73,13 @@ Ein Eintrag pro User und Tag (`unique (user_id, entry_date)`):
   Monaten oder einer Woche.
 - „Tagebuch exportieren“ (Profil bzw. Kontomenü) sichert alle Einträge als lesbare Textdatei.
 
+## Ohne Netz
+
+- Die App hält auf jedem angemeldeten Gerät eine Kopie des Tagebuchs. Damit öffnet sie sofort und lässt sich auch ohne
+  Netz lesen und beschreiben. Gesendet wird, sobald wieder eine Verbindung besteht.
+- Wurde derselbe Tag inzwischen auf einem anderen Gerät geändert, bleiben beide Texte erhalten.
+- Beim Abmelden wird die Kopie gelöscht.
+
 ## Push-Erinnerungen
 
 - Einstellungen in den Kontoeinstellungen (`/konto.html`, Karte DailyMind): Morgen und Abend getrennt

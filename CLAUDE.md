@@ -7,7 +7,7 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 ## Arbeitsweise (Token-Effizienz, verbindlich für jeden Worker)
 - **Git: immer direkt auf `main`** (vorher `git pull --rebase`), keine Feature-Branches, keine Pull Requests, nie Force-Push. Hängt Code von einer noch nicht eingespielten Migration ab: erst nach Stefans „eingespielt“ pushen.
 - Nicht das ganze Repo einlesen. Nur diese Datei + per `grep -n` gezielt die betroffenen Stellen öffnen.
-  `index.html` (~2070 Zeilen) nie komplett lesen, sondern über die Abschnitte unten anspringen.
+  `index.html` (~2850 Zeilen) nie komplett lesen, sondern über die Abschnitte unten anspringen.
 - Vor dem Push selbst prüfen (kein separater Test-Thread): Syntax (z. B. `node --check` für .js,
   Inline-Skripte), kaputte Referenzen/IDs/`x-ref`, Design-Konsistenz mit den Tokens unten, Hell + Dunkel.
 - Ändern sich Architektur, Dateistruktur oder Supabase-Schema dauerhaft: diese Datei im selben Commit anpassen
@@ -28,7 +28,7 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 | `manifest.json`, `icon.svg`, `icon.png`, `apple-touch-icon.png`, `icons/` | PWA |
 | `docs/` | Screenshots (Handy/Rechner) |
 
-## Aufbau `index.html` (~2650 Zeilen, Stellen per `grep -n` anspringen)
+## Aufbau `index.html` (Stellen per `grep -n` anspringen)
 - Kopf: Theme-Init vor dem Rendern (`localStorage['overall-theme']`, Fallback `dailymind-theme`), dann `<style>`: `:root`-Tokens,
   Dunkel über Klasse `.dark` an `<html>`, Komponenten, Media-Blöcke (768 / 1024 / 1600 px, `pointer: coarse`, `< 768 px`).
 - Skripte: supabase-js `2.45.4`, Alpine `3.14.1` (jsDelivr), `ios-nav.js`, `sprueche.js`, `push.js`, `streak.js`. Danach Konfiguration
@@ -39,6 +39,9 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
   `esc`/`markHits` (Text sicher in HTML, Suchtreffer), `nouns` (Worte für den Rückblick).
 - `dailyMind()`: Login, Profil, Zugriff, Push-Hinweis, Streak, Laden (erst aus `archive`-Cache, dann frisch; sonst Skelett)/Speichern
   (Tab-/Tageswechsel warten nie auf `save()`)/Löschen, Archiv, Tastenkürzel (`onKey`), Rückblick (`rb…`), Export (`exportDiary`).
+- Start: Gibt es eine lokale Kopie (`localCopy`, IndexedDB `dailymind`, je Konto), öffnet `openCopy()` sofort, `connect()` bestätigt
+  danach den Zugriff (`live`). Ohne Netz läuft die App mit der Kopie weiter (`offNote`). Kopie wird bei Abmelden, abgelaufener
+  Sitzung und entzogenem Zugang gelöscht (`dropCopy()`).
 - `loadArchive()` holt alle Einträge seitenweise (je 1000), auch beim Start im Hintergrund; Suche (`q`, `hits()`), Erinnerungen
   (`memories()`) und Rückblick (`rb()`, gemerkt in `rbMemo`) rechnen nur lokal damit, ohne eigene Abfragen.
 - `dayHtml(row)` baut den Tag zum Lesen (Archiv-Vorschau ab 1024 px, sonst `dialog.read`) per `x-html`: Texte **nur** über `esc()`/`markHits()`.
@@ -48,7 +51,9 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 - `base` = Stand des Servers für den offenen Tag, `drafts` = Datum → nur geänderte Felder (Kopie in `localStorage dailymind-draft:<uid>`,
   gelöscht nach Bestätigung oder beim Abmelden). Upsert schickt nur `drafts[tag]`, nie den ganzen Tag (zwei Geräte).
 - `sendDrafts()` sendet nacheinander, bei Fehler Hinweis `unsent` im Kopf und neuer Versuch (5–60 s, `online`, Rückkehr zur App).
-- Tag nicht geladen → `loadError`: keine Felder zeigen. `mergeEntry()` übernimmt Serverstand ohne laufende Eingaben.
+- `origins` = Stand, auf dem Änderungen an einem nicht frisch gelesenen Tag (`confirmed`) beruhen. Dann liest `sendDrafts()` den Tag
+  erst und führt mit `reconcile()` zusammen: Texte, die beide Seiten geändert haben, bleiben beide erhalten.
+- Tag nicht geladen und Archiv unbekannt → `loadError`: keine Felder zeigen. `mergeEntry()` übernimmt Serverstand ohne laufende Eingaben.
 - `today()` = `todayIso`; `checkDay()` wechselt nach Mitternacht, aber erst 30 min nach der letzten Eingabe (`IDLE_MS`).
 - Neues Eintragsfeld: in `emptyEntry`, `toEntry`, `norm` und `FIELDS` (ggf. `PARTS`) ergänzen.
 

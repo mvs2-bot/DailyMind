@@ -575,6 +575,9 @@
     .unsent { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding: 8px 8px 8px 14px; border-radius: var(--radius-s); background: var(--danger-soft); color: var(--danger); font-size: 13px; font-weight: 500; }
     .unsent span { flex: 1; min-width: 0; }
     .unsent .btn { flex: none; background: var(--card); color: var(--ink); }
+    .off-note, .unsent { margin-top: 8px; }
+    .off-note { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; padding: 9px 14px; border-radius: var(--radius-s); background: var(--card); box-shadow: var(--shadow); font-size: 13px; font-weight: 500; color: var(--text); }
+    .off-note .ic { width: 17px; height: 17px; color: var(--mute); }
     .load-err { margin-top: 18px; text-align: center; }
     .load-err p { font-size: 14px; color: var(--text); }
     .load-err .btn { margin-top: 12px; }
@@ -672,6 +675,9 @@
         </div>
       </div>
     </div>
+  </div>
+  <div class="wrap" x-show="view === 'app' && offNote" x-cloak>
+    <p class="off-note" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 5.6A7 7 0 0 1 15.7 9h1.8a4.5 4.5 0 0 1 3.2 7.6M17.5 18H9a6.5 6.5 0 0 1-3.6-11.9"/></svg><span x-text="hasDrafts() ? 'Offline. Dein Text ist auf diesem Gerät gespeichert und wird später gesendet.' : 'Offline. Du kannst lesen und schreiben, gesendet wird später.'"></span></p>
   </div>
   <div class="wrap" x-show="view === 'app' && unsent" x-cloak>
     <div class="unsent" role="alert">
@@ -781,6 +787,15 @@
       <div x-show="streakRepair()" x-cloak class="card note repair">
         <p><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span x-text="streakRepair()"></span></p>
         <div class="acts2"><button @click="Streak.detail(streak, sb)" type="button" class="btn ghost">Details</button></div>
+      </div>
+
+      <!-- In den ersten Tagen eines Monats: Rückblick auf den vergangenen -->
+      <div x-show="monthNews()" x-cloak class="card note">
+        <p><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v14.5A1.5 1.5 0 0 0 5.5 20H20"/><path d="m7.5 14.5 3.5-4 3 2.5L19 7"/></svg><span x-text="monthNews()?.text"></span></p>
+        <div class="acts2">
+          <button @click="closeMonthNews()" type="button" class="btn ghost">Nicht jetzt</button>
+          <button @click="const m = monthNews().month; closeMonthNews(); openReview(m)" type="button" class="btn">Ansehen</button>
+        </div>
       </div>
 
       <!-- Datum -->
@@ -1509,6 +1524,51 @@
     } catch (e) { return 0; }
   }
 
+  // Kopie des Tagebuchs auf diesem Gerät (IndexedDB, je Konto), damit die App sofort und auch ohne Netz startet.
+  // Wird beim Abmelden und bei entzogenem Zugang gelöscht. Klappt IndexedDB nicht, fehlt nur dieser Komfort.
+  const localCopy = {
+    run(mode, fn) {
+      return new Promise((res, rej) => {
+        const open = indexedDB.open('dailymind', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('copy');
+        open.onerror = () => rej(open.error);
+        open.onsuccess = () => {
+          const db = open.result, tx = db.transaction('copy', mode), r = fn(tx.objectStore('copy'));
+          tx.oncomplete = () => { db.close(); res(r.result); };
+          tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+        };
+      });
+    },
+    async get(uid) { try { return JSON.parse(await withTimeout(this.run('readonly', o => o.get(uid)), 2000) || 'null'); } catch (_) { return null; } },
+    put(uid, data) { return this.run('readwrite', o => o.put(JSON.stringify(data), uid)).catch(e => console.warn('Lokale Kopie:', e)); },
+    del(uid) { return this.run('readwrite', o => o.delete(uid)).catch(() => {}); },
+  };
+
+  // Offline Geschriebenes trifft auf einen Tag, der inzwischen woanders geändert wurde.
+  // mine = eigene Änderungen, origin = Stand, auf dem sie beruhen, server = aktueller Stand (norm).
+  // Hat nur eine Seite das Feld geändert, gilt sie. Haben es beide, bleiben beide Texte erhalten.
+  const LIMIT = { affirmation: 500, learned: 2000 };
+  function reconcile(mine, origin, server) {
+    const out = {}, clash = [];
+    for (const f of FIELDS) {
+      if (!(f in mine)) continue;
+      const m = mine[f], s = server[f];
+      const text = Array.isArray(m) || f in LIMIT;
+      if (!(f in origin) || same(s, origin[f]) || same(s, m) || !text || !filled(s)) { out[f] = m; continue; }
+      if (!filled(m)) { out[f] = s; continue; }  // hier geleert, dort geändert: Text behalten
+      clash.push(f);
+      if (f in LIMIT) { out[f] = s.includes(m) ? s : m.includes(s) ? m : (s + '\n' + m).slice(0, LIMIT[f]); continue; }
+      const all = [...s, ...m.filter(x => !s.includes(x))];
+      out[f] = f === 'tschick_tags' || all.length <= 3 ? all : [all[0], all[1], all.slice(2).join(' · ')];
+    }
+    const now = { ...server, ...out };
+    for (const [p, fields] of Object.entries(PARTS)) {
+      const k = p + '_done_at';
+      if (fields.some(f => f in out)) out[k] = fields.some(f => filled(now[f])) ? server[k] || mine[k] || new Date().toISOString() : null;
+    }
+    return { patch: out, clash };
+  }
+
   let rbMemo = null;  // Zwischenspeicher von rb(), bewusst außerhalb von Alpine
 
   function dailyMind() {
@@ -1549,9 +1609,13 @@
       base: norm({}),             // Stand des offenen Tags auf dem Server
       drafts: {},                 // Datum → noch nicht gespeicherte Felder (Kopie in localStorage)
       inflight: null,             // { date, patch } gerade unterwegs
+      live: false,                // Zugriff in dieser Sitzung vom Server bestätigt; sonst arbeitet die App mit der lokalen Kopie
+      offNote: false,             // Verbinden fehlgeschlagen: Hinweis in der Kopfzeile
+      origins: {},                // Datum → Stand der Felder, auf dem unbestätigte Änderungen beruhen (Kopie in localStorage)
+      confirmed: {},              // Datum → Tag seit dem Öffnen frisch vom Server gelesen
       acks: {},                   // Datum → Zahl bestätigter Speicherungen (erkennt veraltete Antworten)
       unsent: false,              // letztes Speichern fehlgeschlagen
-      saveState: 'idle',          // idle | pending | saving | saved | error
+      saveState: 'idle',          // idle | pending | saving | saved | local | error
       celebrate: null,            // 'morning' | 'evening': Routine gerade eben abgeschlossen (Lob-Karte animiert)
       saveTimer: null,
       pushHint: false,
@@ -1572,6 +1636,7 @@
       q: '',                      // Suchbegriff
       read: null,                 // Datum im Lesefenster
       exporting: false,
+      newsSeen: (() => { try { return localStorage.getItem('dailymind-month-news'); } catch (_) { return null; } })(),
 
       // Rückblick
       rbMode: 'month',            // month | year
@@ -1693,11 +1758,13 @@
           this.now = new Date();
           if (this.view === 'offline') { this.retryStart(); return; }
           if (this.view !== 'app') return;
+          this.confirmed = {};  // inzwischen kann ein anderes Gerät geschrieben haben
           if (!this.checkDay()) {
             // Nach längerer Pause (z. B. abends wieder geöffnet) passenden Bereich zeigen, nie mitten im Schreiben
             if (this.date === this.today() && Date.now() - Math.max(this.hiddenAt, this.lastInput) > IDLE_MS) this.part = autoPart();
             this.loadEntry(!this.loadError);  // Änderungen von anderen Geräten holen
           }
+          if (!this.live) { this.connect(); return; }
           if (this.hasDrafts()) this.save();
           if (this.wide || this.tab !== 'today') this.loadArchive();
           this.loadStreak();
@@ -1707,11 +1774,12 @@
           this.online = true;
           if (this.view === 'offline') this.retryStart();
           if (this.view !== 'app') return;
+          if (!this.live) { this.connect(); return; }
           if (this.hasDrafts()) this.save();
           if (this.loadError) this.loadEntry();
           if (this.archiveError) this.loadArchive();
         });
-        window.addEventListener('offline', () => { this.online = false; });
+        window.addEventListener('offline', () => { this.online = false; this.confirmed = {}; });
         // Ungespeicherte Änderungen beim Verlassen sichern (Kopie liegt zusätzlich in localStorage)
         window.addEventListener('pagehide', () => { if (this.hasDrafts()) this.save(); });
         window.addEventListener('beforeunload', () => { if (this.hasDrafts()) this.save(); });
@@ -1719,14 +1787,75 @@
 
       // Sitzung holen. Ohne Netz „Keine Verbindung“ zeigen statt Anmeldung oder „nicht freigeschaltet“
       async startSession() {
-        let stored = false;
-        try { stored = !!localStorage.getItem(this.sb.auth.storageKey); } catch (_) {}
+        const stored = this.storedUser();
+        // Lokale Kopie vorhanden: sofort öffnen und im Hintergrund verbinden (nicht bei Links aus E-Mails)
+        if (stored && !location.hash && this.authMode === 'login' && await this.openCopy(stored)) { await this.connect(); return; }
         if (stored && !navigator.onLine) { this.view = 'offline'; return; }
         const { data: { session }, error } = await this.sb.auth.getSession();
         if (this.authMode === 'recover') return;
         if (session) { this.user = session.user; await this.checkAccess(); }
         else if (stored && error?.name === 'AuthRetryableFetchError') this.view = 'offline';
         else this.view = 'auth';
+      },
+      storedUser() {
+        try { return JSON.parse(localStorage.getItem(this.sb.auth.storageKey))?.user || null; } catch (_) { return null; }
+      },
+      // Tagebuch aus der lokalen Kopie öffnen. false = es gibt keine
+      async openCopy(user) {
+        const copy = await localCopy.get(user.id);
+        if (!copy || this.view === 'app') return this.view === 'app';
+        this.user = user;
+        this.live = false;
+        this.me = { ...this.me, ...copy.me };
+        this.tschickOn = copy.tschickOn; this.drinksOn = copy.drinksOn;
+        this.archive = copy.rows; this.archiveLoaded = true;
+        this.enterApp();
+        if (window.Streak) { this.streak = Streak.cached(user.id); if (this.streak) Streak.chip(this.$refs.streak, this.streak, this.sb); }
+        await this.loadEntry();
+        return true;
+      },
+      // Ungespeichertes vom letzten Mal holen und App zeigen
+      enterApp() {
+        const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } };
+        this.drafts = read(this.draftKey()); this.origins = read(this.originKey());
+        this.view = 'app';
+        this.part = autoPart();
+        const t = this.restoreTab; this.restoreTab = null;
+        if (t) ({ archive: () => this.openArchive(), review: () => this.openReview() }[t] || (() => this.openProfile()))();
+      },
+      // Von der lokalen Kopie auf den Server wechseln. Klappt es nicht, neuer Versuch bei Netz, Rückkehr oder nach 30 s
+      connect() {
+        if (this.live || this.view !== 'app') return Promise.resolve();
+        if (!this.connectRun) this.connectRun = this.tryConnect().finally(() => { this.connectRun = null; });
+        return this.connectRun;
+      },
+      async tryConnect() {
+        clearTimeout(this.connectTimer);
+        if (navigator.onLine) {
+          try {
+            const { data: { session } } = await withTimeout(this.sb.auth.getSession(), 12000);
+            if (session && this.user) { this.user = session.user; await this.checkAccess(); }
+            else if (!session && !this.storedUser() && this.view === 'app') this.reset();  // Sitzung ist wirklich abgelaufen
+          } catch (e) { console.error(e); }
+        }
+        if (this.live || this.view !== 'app') return;
+        this.offNote = true;
+        this.connectTimer = setTimeout(() => this.connect(), 30000);
+      },
+      // Lokale Kopie nachziehen, gesammelt nach kurzer Pause
+      storeCopy() {
+        clearTimeout(this.copyTimer);
+        this.copyTimer = setTimeout(() => {
+          if (!this.live || !this.user || !this.archiveLoaded) return;
+          const { name, initials, color, role } = this.me;  // ohne Bild: dessen Adresse läuft ab
+          localCopy.put(this.user.id, { rows: this.archive, me: { name, initials, color, role }, tschickOn: this.tschickOn, drinksOn: this.drinksOn });
+        }, 600);
+      },
+      dropCopy() {
+        clearTimeout(this.copyTimer); clearTimeout(this.connectTimer);
+        this.live = false; this.offNote = false; this.archFresh = false;
+        const uid = this.user?.id || this.storedUser()?.id;
+        if (uid) localCopy.del(uid);
       },
       async retryStart() {
         if (this.checking) return;
@@ -1746,11 +1875,12 @@
       },
 
       reset() {
+        this.dropCopy();
         this.user = null;
         this.menuOpen = false;
         this.me = { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null };
         clearTimeout(this.saveTimer);
-        this.drafts = {}; this.acks = {}; this.inflight = null; this.unsent = false; this.saveState = 'idle'; this.retryMs = 0;
+        this.drafts = {}; this.origins = {}; this.confirmed = {}; this.acks = {}; this.inflight = null; this.unsent = false; this.saveState = 'idle'; this.retryMs = 0;
         this.date = this.today(); this.followToday = true; this.lastInput = 0;
         this.entry = emptyEntry(); this.base = norm({});
         this.loadingEntry = false; this.loadError = false;
@@ -1770,11 +1900,11 @@
       // Sync-Anzeige im Kontomenü (wie JobTracker)
       syncLevel() {
         if (this.unsent) return 'error';
-        if (!this.online || this.saveState === 'pending') return 'pending';
+        if (!this.online || this.offNote || this.saveState === 'pending') return 'pending';
         return '';
       },
       syncText() {
-        if (!this.online) return 'Offline';
+        if (!this.online || this.offNote) return 'Offline';
         if (this.unsent) return 'Speichern fehlgeschlagen';
         if (this.saveState === 'saving' || this.saveState === 'pending') return 'Speichert …';
         return this.lastSync ? 'Verbunden · zuletzt ' + this.lastSync.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : 'Verbunden';
@@ -1788,10 +1918,11 @@
       // Anzeigename, Profilbild und Admin-Rolle aus dem gemeinsamen Profil (gilt für alle Apps)
       async loadMe() {
         const fallback = this.user.email.split('@')[0];
-        const [{ data: p }, { data: role }] = await Promise.all([
+        const [{ data: p, error: failed }, { data: role }] = await Promise.all([
           this.sb.from('overall_profiles').select('display_name, avatar_path').eq('id', this.user.id).maybeSingle(),
           this.sb.rpc('overall_app_role', { p_app: APP_ID }),
         ]);
+        if (failed && this.me.name) return;  // ohne Netz bleibt der Stand der lokalen Kopie
         const name = p?.display_name || fallback;
         let h = 0; for (const c of name) h = (h * 31 + c.codePointAt(0)) >>> 0;
         let photo = null;
@@ -1806,6 +1937,7 @@
           photo,
           role: role || null,
         };
+        this.storeCopy();
       },
 
       // Läuft nie doppelt (Start und Auth-Ereignis rufen es beide auf)
@@ -1830,18 +1962,17 @@
           else this.view = 'offline';
           return;
         }
-        if (data !== true) { this.view = 'noaccess'; return; }
-        try { this.drafts = JSON.parse(localStorage.getItem(this.draftKey())) || {}; } catch (_) { this.drafts = {}; }
-        this.view = 'app';
-        if (this.restoreTab) { const t = this.restoreTab; this.restoreTab = null; ({ archive: () => this.openArchive(), review: () => this.openReview() }[t] || (() => this.openProfile()))(); }
-        this.part = autoPart();
-        if (this.wide && this.tab === 'today') this.loadArchive();  // für Kalender und Monat in der Seitenleiste
+        if (data !== true) { this.dropCopy(); this.archive = []; this.archiveLoaded = false; this.view = 'noaccess'; return; }
+        const fromCopy = this.view === 'app' && !this.live;
+        this.live = true; this.offNote = false; this.confirmed = {}; this.archFresh = false;
+        if (!fromCopy) this.enterApp();
+        if (this.wide || this.tab !== 'today') this.loadArchive();  // für Kalender und Monat in der Seitenleiste
         this.checkPushHint();
         this.loadTschickSetting();
         this.loadStreak();
         if (this.hasDrafts()) this.save();  // Rest vom letzten Mal
-        await this.loadEntry();
-        if (this.view === 'app' && !this.archiveLoaded) this.loadArchive();  // für Erinnerungen und schnellen Tageswechsel
+        await this.loadEntry(fromCopy);
+        if (this.view === 'app' && !this.archFresh) this.loadArchive();  // für Erinnerungen, schnellen Tageswechsel und lokale Kopie
       },
 
       // ------------------------------------------------------------
@@ -1857,6 +1988,7 @@
       },
       async loadStreak() {
         if (!window.Streak) return;
+        if (!this.live) return;
         try {
           this.streak = this.streak || Streak.cached(this.user.id);
           if (this.streak) Streak.chip(this.$refs.streak, this.streak, this.sb);
@@ -1877,11 +2009,11 @@
         } catch (e) { console.error(e); }
       },
       async loadTschickSetting() {
-        const { data } = await this.sb.from('dailymind_push_settings').select('tschick_enabled').maybeSingle();
+        const { data, error } = await this.sb.from('dailymind_push_settings').select('tschick_enabled, drinks_enabled').maybeSingle();
+        if (error) { console.error(error); return; }  // Stand der lokalen Kopie behalten
         this.tschickOn = !!data?.tschick_enabled;
-        // eigene Abfrage: fehlt die Spalte noch, bleibt nur TrinkTracking aus
-        const { data: d2 } = await this.sb.from('dailymind_push_settings').select('drinks_enabled').maybeSingle();
-        this.drinksOn = !!d2?.drinks_enabled;
+        this.drinksOn = !!data?.drinks_enabled;
+        this.storeCopy();
       },
       async enablePush() {
         try { await DailyMindPush.enable(this.sb); this.pushHint = false; }
@@ -1953,7 +2085,7 @@
           await this.save();
           if (this.hasDrafts() && !confirm('Dein letzter Text ist noch nicht gespeichert. Beim Abmelden geht er verloren. Trotzdem abmelden?')) return;
         }
-        this.drafts = {};
+        this.drafts = {}; this.origins = {};
         this.storeDrafts();
         // Erinnerungen gehören zum Konto: Push-Abo dieses Geräts mit abmelden
         try {
@@ -1982,9 +2114,10 @@
           this.loadError = false;
           const cached = this.archive.find(a => a.entry_date === d);
           this.showEntry(cached);
-          this.loadingEntry = !cached;
+          this.loadingEntry = !cached && !this.archiveLoaded;  // Archiv vollständig: Der Tag ist bekannt leer
           if (!this.hasDrafts()) this.saveState = 'idle';
         }
+        if (!this.live) { this.loadingEntry = false; return; }
         let data, error, ack;
         do {
           ack = this.acks[d];
@@ -2002,6 +2135,7 @@
         this.loadingEntry = false;
         if (error) { console.error(error); if (first) this.loadError = true; return; }  // mit Cache bleibt der Tag einfach sichtbar
         this.lastSync = new Date();
+        if (!this.origins[d]) this.confirmed[d] = true;
         if (first) this.showEntry(data); else this.mergeEntry(data);
       },
       showEntry(row) {
@@ -2030,11 +2164,15 @@
         };
       },
 
+      originKey() { return 'dailymind-draft-base:' + this.user?.id; },
       draftKey() { return 'dailymind-draft:' + this.user?.id; },
       hasDrafts() { return Object.keys(this.drafts).length > 0; },
       storeDrafts() {
         if (!this.user) return;
-        try { this.hasDrafts() ? localStorage.setItem(this.draftKey(), JSON.stringify(this.drafts)) : localStorage.removeItem(this.draftKey()); } catch (_) {}
+        for (const d in this.origins) if (!this.drafts[d]) delete this.origins[d];
+        const put = (k, o) => { try { Object.keys(o).length ? localStorage.setItem(k, JSON.stringify(o)) : localStorage.removeItem(k); } catch (_) {} };
+        put(this.draftKey(), this.drafts);
+        put(this.originKey(), this.origins);
       },
       // Abweichungen des offenen Tags vom Server merken (auch Felder, die gerade unterwegs sind)
       syncDraft() {
@@ -2045,6 +2183,11 @@
           const k = p + '_done_at', done = fields.some(f => filled(now[f]));
           if (done && (!this.base[k] || k in sent)) patch[k] = this.base[k] || this.drafts[d]?.[k] || sent[k] || new Date().toISOString();
           if (!done && (this.base[k] || k in sent)) patch[k] = null;
+        }
+        // Tag nicht frisch vom Server: merken, worauf die Änderung beruht (reconcile() beim Senden)
+        if (!this.confirmed[d]) {
+          const o = this.origins[d] = this.origins[d] || {};
+          for (const f of FIELDS) if (f in patch && !(f in o)) o[f] = this.base[f];
         }
         if (Object.keys(patch).length) this.drafts[d] = patch; else delete this.drafts[d];
         this.storeDrafts();
@@ -2065,6 +2208,7 @@
       // Sendet alles Ungespeicherte, immer nur eine Anfrage zugleich (sonst könnte Altes Neues überholen)
       save() {
         clearTimeout(this.saveTimer);
+        if (!this.live) { if (this.hasDrafts()) this.saveState = 'local'; this.connect(); return Promise.resolve(); }
         if (!this.saveRun) this.saveRun = this.sendDrafts().catch(e => console.error(e)).finally(() => { this.saveRun = null; });
         return this.saveRun;
       },
@@ -2075,14 +2219,21 @@
           for (const d of Object.keys(this.drafts)) {
             if (!this.drafts[d]) continue;
             const patch = JSON.parse(JSON.stringify(this.drafts[d]));
+            const origin = this.origins[d] && JSON.parse(JSON.stringify(this.origins[d]));
+            let send = patch, clash = [];
             this.inflight = { date: d, patch };
             this.saveState = 'saving';
             const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 15000);
             let data = null, error = null;
             try {
+              if (origin) {
+                const r = await this.sb.from('dailymind_entries').select('*').eq('entry_date', d).abortSignal(abort.signal).maybeSingle();
+                if (r.error) throw r.error;
+                ({ patch: send, clash } = reconcile(patch, origin, norm(r.data || {})));
+              }
               ({ data, error } = await this.sb
                 .from('dailymind_entries')
-                .upsert({ user_id: uid, entry_date: d, ...patch }, { onConflict: 'user_id,entry_date' })
+                .upsert({ user_id: uid, entry_date: d, ...send }, { onConflict: 'user_id,entry_date' })
                 .select('*')
                 .abortSignal(abort.signal)
                 .single());
@@ -2091,6 +2242,12 @@
             if (this.user?.id !== uid) return;
             this.inflight = null;
             if (error) { console.error(error); failed = true; continue; }
+            if (origin) {
+              // Wurde in einem zusammengeführten Feld inzwischen weitergetippt, beim nächsten Senden wieder abgleichen
+              const again = clash.filter(f => this.drafts[d] && f in this.drafts[d] && !same(this.drafts[d][f], patch[f]));
+              if (again.length) this.origins[d] = Object.fromEntries(again.map(f => [f, patch[f]]));
+              else { delete this.origins[d]; this.confirmed[d] = true; }
+            }
             this.saved(d, patch, data);
           }
         }
@@ -2129,7 +2286,7 @@
       clockDate() { return this.now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); },
 
       saveStatus() {
-        return { idle: '', pending: 'Änderungen …', saving: 'Speichert …', saved: 'Gespeichert', error: 'Noch nicht gespeichert. Wird automatisch erneut versucht.' }[this.saveState];
+        return { idle: '', pending: 'Änderungen …', saving: 'Speichert …', saved: 'Gespeichert', local: 'Auf diesem Gerät gespeichert', error: 'Noch nicht gespeichert. Wird automatisch erneut versucht.' }[this.saveState];
       },
 
       // Wechselt sofort; Offenes wird im Hintergrund gespeichert
@@ -2240,6 +2397,7 @@
       },
       // Läuft nie doppelt (Start, Tab-Wechsel und Rückkehr zur App rufen es auf)
       loadArchive() {
+        if (!this.live) return Promise.resolve();
         if (!this.archRun) {
           const run = this.fetchArchive().finally(() => { if (this.archRun === run) this.archRun = null; });
           this.archRun = run;
@@ -2273,12 +2431,15 @@
         this.archiveError = false;
         this.archiveLoaded = true;
         this.archive = rows.filter(hasContent);  // wieder geleerte Tage zählen nicht
+        this.archFresh = true;
+        this.storeCopy();
       },
       upsertArchive(row) {
         this.archRev++;
         if (!this.archiveLoaded) return;
         const rest = this.archive.filter(a => a.entry_date !== row.entry_date);
         this.archive = hasContent(row) ? [row, ...rest].sort((a, b) => b.entry_date.localeCompare(a.entry_date)) : rest;
+        this.storeCopy();
       },
       // Löscht genau diesen einen Eintrag. RLS lässt ohnehin nur eigene Zeilen zu.
       async deleteEntry(e) {
@@ -2298,6 +2459,7 @@
         this.confirmDelete = null;
         this.archRev++;
         this.archive = this.archive.filter(a => a.id !== e.id);
+        this.storeCopy();
         if (this.archSel === e.entry_date) this.archSel = this.hits()[0]?.entry_date || null;
         // Ist der Tag gerade im Tagebuch geöffnet, dort ebenfalls leeren
         if (this.date === e.entry_date) { this.entry = emptyEntry(); this.base = norm({}); this.saveState = 'idle'; }
@@ -2426,11 +2588,24 @@
       // ------------------------------------------------------------
       // Rückblick (rechnet nur mit dem geladenen Archiv, nichts geht an den Server)
       // ------------------------------------------------------------
-      openReview() {
+      monthNews() {
+        if (+this.today().slice(8) > 5 || this.date !== this.today()) return null;
+        const month = toISO(new Date(+this.today().slice(0, 4), +this.today().slice(5, 7) - 2, 1)).slice(0, 7);
+        if (this.newsSeen === month) return null;
+        const s = this.monthStats(month);
+        if (s.days < 5) return null;
+        return { month, text: `Dein ${fmt(month + '-01', { month: 'long' })} ist fertig: ${s.days} Tage mit Eintrag${s.mood === '–' ? '' : ', Stimmung im Schnitt „' + s.mood + '“'}.` };
+      },
+      closeMonthNews() {
+        this.newsSeen = this.monthNews()?.month || this.newsSeen;
+        try { localStorage.setItem('dailymind-month-news', this.newsSeen); } catch (_) {}
+      },
+      openReview(month) {
         if (this.hasDrafts()) this.save();
         this.confirmDelete = null;
         this.tab = 'review';
-        this.rbAt = this.today().slice(0, this.rbMode === 'month' ? 7 : 4);
+        if (month) this.rbMode = 'month';
+        this.rbAt = month || this.today().slice(0, this.rbMode === 'month' ? 7 : 4);
         this.rbSel = this.rbLast = null;
         window.scrollTo({ top: 0 });
         this.loadArchive();
