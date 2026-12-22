@@ -7,7 +7,7 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 ## Arbeitsweise (Token-Effizienz, verbindlich für jeden Worker)
 - **Git: immer direkt auf `main`** (vorher `git pull --rebase`), keine Feature-Branches, keine Pull Requests, nie Force-Push. Hängt Code von einer noch nicht eingespielten Migration ab: erst nach Stefans „eingespielt“ pushen.
 - Nicht das ganze Repo einlesen. Nur diese Datei + per `grep -n` gezielt die betroffenen Stellen öffnen.
-  `index.html` (~1740 Zeilen) nie komplett lesen, sondern über die Abschnitte unten anspringen.
+  `index.html` (~2070 Zeilen) nie komplett lesen, sondern über die Abschnitte unten anspringen.
 - Vor dem Push selbst prüfen (kein separater Test-Thread): Syntax (z. B. `node --check` für .js,
   Inline-Skripte), kaputte Referenzen/IDs/`x-ref`, Design-Konsistenz mit den Tokens unten, Hell + Dunkel.
 - Ändern sich Architektur, Dateistruktur oder Supabase-Schema dauerhaft: diese Datei im selben Commit anpassen
@@ -29,18 +29,26 @@ Sprache in UI, Kommentaren, Doku und Commits: Deutsch. Ausführliche Nutzer-Doku
 | `docs/` | Screenshots (Handy/Rechner) |
 
 ## Aufbau `index.html` (Orientierung, Zeilen ca.)
-- `19–31` Theme-Init vor dem Rendern (`localStorage['overall-theme']`, Fallback `dailymind-theme`).
-- `32–404` CSS (`<style>`): `:root`-Tokens, Dunkel über Klasse `.dark` an `<html>`, Komponenten, Rechner-Layout (`@media (min-width: 1024px)`).
-- `406–411` Skripte: supabase-js `2.45.4`, Alpine `3.14.1` (jsDelivr), `ios-nav.js`, `sprueche.js`, `push.js`, `streak.js`.
-- `420–424` Konfiguration: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `APP_ID = 'dailymind'`.
-- `426–1064` Markup. Views über `view`: `loading`, `config`, `auth`, `noaccess`, `app`.
+- `19–35` Theme-Init vor dem Rendern (`localStorage['overall-theme']`, Fallback `dailymind-theme`).
+- `36–480` CSS (`<style>`): `:root`-Tokens, Dunkel über Klasse `.dark` an `<html>`, Komponenten, Rechner-Layout (`@media (min-width: 1024px)`).
+- `482–488` Skripte: supabase-js `2.45.4`, Alpine `3.14.1` (jsDelivr), `ios-nav.js`, `sprueche.js`, `push.js`, `streak.js`.
+- `497–501` Konfiguration: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `APP_ID = 'dailymind'`.
+- `503–1175` Markup. Views über `view`: `loading`, `config`, `auth`, `offline` (Start ohne Netz), `noaccess`, `app`.
   Im App-View Tabs über `tab`: `today`, `archive`, `profile`. Mobile Tab-Leiste `nav.tabbar`, Tastenkürzel-Dialog `.keys`.
-- `1066–1123` Helfer: Datum (`toISO`/`fromISO`, immer lokale Zeit, nie UTC), `emptyEntry()`,
+- `1177–1250` Helfer: Datum (`toISO`/`fromISO`, immer lokale Zeit, nie UTC), `emptyEntry()`,
   `EVENING_FROM_HOUR = 15` (ab dann öffnet die Abendroutine), `pickSpruch`, `withTimeout`.
-- `1125–1725` `dailyMind()`: Login, Profil/Avatar, Zugriffsprüfung, Push-Hinweis, Streak, Laden (erst aus `archive`-Cache, dann frisch; sonst Skelett)/Speichern
+- `1252–2055` `dailyMind()`: Login, Profil/Avatar, Zugriffsprüfung, Push-Hinweis, Streak, Laden (erst aus `archive`-Cache, dann frisch; sonst Skelett)/Speichern
   (Tab-/Tageswechsel warten nie auf `save()`)/Löschen,
   Archiv-Vorschau (`archSel`, `pv()`, `pickArchive`), Tastenkürzel (`onKey`, `focusPart`).
 - Ende: Boot-Fehler-Hinweis (`#bootFail`), Service-Worker-Registrierung.
+
+## Speichern (Regeln, nicht aufweichen)
+- `base` = Stand des Servers für den offenen Tag, `drafts` = Datum → nur geänderte Felder (Kopie in `localStorage dailymind-draft:<uid>`,
+  gelöscht nach Bestätigung oder beim Abmelden). Upsert schickt nur `drafts[tag]`, nie den ganzen Tag (zwei Geräte).
+- `sendDrafts()` sendet nacheinander, bei Fehler Hinweis `unsent` im Kopf und neuer Versuch (5–60 s, `online`, Rückkehr zur App).
+- Tag nicht geladen → `loadError`: keine Felder zeigen. `mergeEntry()` übernimmt Serverstand ohne laufende Eingaben.
+- `today()` = `todayIso`; `checkDay()` wechselt nach Mitternacht, aber erst 30 min nach der letzten Eingabe (`IDLE_MS`).
+- Neues Eintragsfeld: in `emptyEntry`, `toEntry`, `norm` und `FIELDS` (ggf. `PARTS`) ergänzen.
 
 ## Breiten (Handy bleibt unverändert)
 - `< 768 px` Handy: Tab-Leiste unten, Profil-Tab. `768–1023 px` (iPad hoch): 800 px, Morgen und Abend nebeneinander (`cols`, `colsMq`), Segmente oben.

@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DailyMind</title>
   <meta name="description" content="DailyMind – dein ruhiges Tagebuch für Dankbarkeit und Achtsamkeit.">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f2f7">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,13 +17,18 @@
   <!-- Dark Mode vor dem ersten Rendern setzen, damit nichts aufblitzt -->
   <script>
     // Textfeld wächst mit dem Inhalt (Zeilenumbruch statt seitlich scrollen)
-    function grow(el) { el.style.height = 'auto'; if (el.scrollHeight) el.style.height = el.scrollHeight + 'px'; }
+    function grow(el) { if (!el.offsetParent) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
     function nextField(el) { const fs = [...el.closest('.stack').querySelectorAll('textarea.field')]; const n = fs[fs.indexOf(el) + 1]; n ? n.focus() : el.blur(); }
+    // Statusleiste (theme-color) folgt dem gewählten Theme, nicht dem System
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#000000' : '#f2f2f7');
+    }
     try {
       // 'overall-theme' teilen sich alle Apps auf mvs2-bot.github.io
       const t = localStorage.getItem('overall-theme') || localStorage.getItem('dailymind-theme');
       if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
+        applyTheme(true);
       }
     } catch (_) {}
   </script>
@@ -139,7 +143,7 @@
     .row { display: flex; align-items: flex-start; gap: 10px; border-top: 1px solid var(--sep); }
     .row:first-child { border-top: 0; }
     .row .n { flex: none; width: 16px; padding-top: 11px; line-height: 21px; font-size: 12px; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; text-align: center; }
-    .field { width: 100%; min-width: 0; padding: 11px 0; border: 0; background: none; outline: none; font-size: 15px; color: var(--ink); line-height: 1.4; }
+    .field { width: 100%; min-width: 0; padding: 11px 0; border: 0; background: none; outline: none; font-size: 16px; /* unter 16 px zoomt Safari auf dem iPhone hinein */ color: var(--ink); line-height: 1.4; }
     .field::placeholder { color: color-mix(in srgb, var(--mute) 60%, transparent); }
     textarea.field { resize: none; display: block; }
     .row textarea.field { field-sizing: content; }
@@ -330,7 +334,7 @@
     .days button.sel { background: var(--p1); color: var(--on-p1); }
     .days button.sel .dot { background: var(--on-p1); }
     .side .cal { margin-top: 0; }
-    .side .days button { aspect-ratio: auto; height: 34px; font-size: 13px; border-radius: 8px; justify-content: flex-start; gap: 1px; padding: 9px 0 0; }
+    .side .days button { aspect-ratio: auto; height: 34px; font-size: 13px; border-radius: 8px; justify-content: flex-start; gap: 1px; padding: 8px 0 0; line-height: 1.2; }
     .side .days button[data-st]::before { top: 3px; }
     .side .stat-grid b { font-size: 19px; }
     .side .link { justify-self: center; display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-weight: 500; }
@@ -347,7 +351,7 @@
     .pv-v.q { font-family: var(--serif); font-style: italic; font-size: 15px; }
     .pv-empty { margin-top: 6px; font-size: 13px; color: var(--mute); }
     .pv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-    .pv-chips span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--well); font-size: 12px; font-weight: 500; color: var(--ink); }
+    .pv-chips > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--well); font-size: 12px; font-weight: 500; color: var(--ink); }
     .pv-chips .ic { width: 15px; height: 15px; }
 
     /* Tastenkürzel-Übersicht (Taste ?) */
@@ -389,13 +393,12 @@
       .desk { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 22vw, 280px); gap: 24px; align-items: start; }
       .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; position: sticky; top: 76px; }
       /* Eingaben etwas großzügiger als am Handy */
-      .card { padding: 18px 20px; }
+      .card:not(.list) { padding: 18px 20px; }
       .card h3 { font-size: 16px; }
-      .field { font-size: 16px; }
       .affirm { font-size: 18px; }
       .arch-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
       .arch-prev { display: block; position: sticky; top: 76px; margin-top: 14px; }
-      .entry.sel .open { background: var(--p1-soft); }
+      .entry.sel .line, .entry.sel .open { background: var(--p1-soft); }
       .arch-grid .days button { aspect-ratio: auto; height: 52px; }
     }
 
@@ -414,7 +417,10 @@
       .day .link::after, .side .link::after { content: ""; position: absolute; inset: -12px -16px; }
       .tags summary, .tags label { min-height: 44px; }
       .energy input { height: 44px; }
-      .seg button { min-height: 44px; }
+      .seg button, .pm-item { min-height: 44px; }
+      .acts .streak-chip { height: 44px; }
+      .gate .link { position: relative; }
+      .gate .link::after { content: ""; position: absolute; inset: -11px -16px; }
       .side .days button { height: 44px; }
     }
 
@@ -442,17 +448,27 @@
       /* Segmente, Mond und Profilbild im Kopf übernimmt die Leiste unten */
       .tabs, .acts.in-app .theme-btn, .acts.in-app .me { display: none !important; }
       /* Größere Tippflächen am Handy */
-      .seg.small button { min-height: 40px; padding-inline: 14px; }
+      .seg.small button { padding-inline: 14px; }
       .day .icon-btn { width: 44px; height: 44px; }
       .day .link { position: relative; }
       .day .link::after { content: ""; position: absolute; inset: -10px -16px; }
-      .confirm .btn { min-height: 40px; padding-inline: 16px; }
-      .keys .icon-btn { width: 40px; height: 40px; }
+      .confirm .btn { padding-inline: 16px; }
       .tabbar .bar-ava .sync-dot.saved { animation: pulse .32s ease-out; }
-      .cal-head .icon-btn { width: 40px; height: 40px; }
-      .energy input { height: 40px; }
       main { padding-top: 12px; padding-bottom: calc(62px + 36px + env(safe-area-inset-bottom, 0px)); }
     }
+
+    /* iOS-Leiste (shared/ios-nav.js, nur installierte App): am Handy rechts über der Tab-Leiste, sonst ganz unten; beim Schreiben weg */
+    body:has(textarea:focus) .iosnav { display: none; }
+    @media (max-width: 767.98px) { .iosnav { left: auto !important; right: 12px; } body:has(.iosnav) main { padding-bottom: calc(62px + 88px + env(safe-area-inset-bottom, 0px)); } }
+    @media (min-width: 768px) { .iosnav { bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important; } body:has(.iosnav) main { padding-bottom: 48px; } }
+
+    /* Nicht gespeichert: Hinweis in der festen Kopfzeile, damit er überall sichtbar ist */
+    .unsent { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding: 8px 8px 8px 14px; border-radius: var(--radius-s); background: var(--danger-soft); color: var(--danger); font-size: 13px; font-weight: 500; }
+    .unsent span { flex: 1; min-width: 0; }
+    .unsent .btn { flex: none; background: var(--card); color: var(--ink); }
+    .load-err { margin-top: 18px; text-align: center; }
+    .load-err p { font-size: 14px; color: var(--text); }
+    .load-err .btn { margin-top: 12px; }
 
     .spin { width: 18px; height: 18px; margin: 80px auto; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--mute); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -545,6 +561,12 @@
       </div>
     </div>
   </div>
+  <div class="wrap" x-show="view === 'app' && unsent" x-cloak>
+    <div class="unsent" role="alert">
+      <span>Noch nicht gespeichert. Dein Text bleibt auf diesem Gerät und wird automatisch gesendet.</span>
+      <button type="button" class="btn" @click="save()" :disabled="saveState === 'saving'">Jetzt senden</button>
+    </div>
+  </div>
 </header>
 
 <div class="wrap">
@@ -580,10 +602,10 @@
       <p class="lead" x-show="authMode === 'recover'">Wähle ein neues Passwort mit mindestens 8 Zeichen.</p>
 
       <label x-show="authMode !== 'recover'">E-Mail
-        <input type="email" x-model="form.email" :required="authMode !== 'recover'" autocomplete="email" placeholder="du@beispiel.de">
+        <input type="email" x-model="form.email" :required="authMode !== 'recover'" :disabled="authMode === 'recover'" autocomplete="email" placeholder="du@beispiel.de">
       </label>
       <label x-show="authMode !== 'reset'"><span x-text="authMode === 'recover' ? 'Neues Passwort' : 'Passwort'"></span>
-        <input type="password" x-model="form.password" :required="authMode !== 'reset'" minlength="8" :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'" placeholder="Mindestens 8 Zeichen">
+        <input type="password" x-model="form.password" :required="authMode !== 'reset'" :disabled="authMode === 'reset'" :minlength="authMode === 'recover' ? 8 : null" :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'" :placeholder="authMode === 'recover' ? 'Mindestens 8 Zeichen' : 'Dein Passwort'">
       </label>
 
       <p x-show="auth.error" x-text="auth.error" class="msg" role="alert"></p>
@@ -599,12 +621,21 @@
     </form>
   </section>
 
+  <!-- Keine Verbindung beim Start -->
+  <section x-show="view === 'offline'" x-cloak class="gate fade-enter">
+    <div class="card">
+      <h2>Keine Verbindung</h2>
+      <p class="lead">DailyMind erreicht den Server gerade nicht. Sobald du wieder Netz hast, geht es hier weiter.</p>
+      <button @click="retryStart()" :disabled="checking" type="button" class="btn ghost wide" x-text="checking ? 'Einen Moment …' : 'Erneut versuchen'"></button>
+    </div>
+  </section>
+
   <!-- Kein Zugriff -->
   <section x-show="view === 'noaccess'" x-cloak class="gate fade-enter">
     <div class="card">
       <h2>Noch nicht freigeschaltet</h2>
       <p class="lead">Dein Konto <b x-text="user?.email"></b> hat noch keinen Zugriff auf DailyMind. Sobald ein Admin dich freischaltet, kannst du hier direkt loslegen.</p>
-      <button @click="checkAccess()" type="button" class="btn ghost wide">Erneut prüfen</button>
+      <button @click="checkAccess()" :disabled="checking" type="button" class="btn ghost wide" x-text="checking ? 'Einen Moment …' : 'Erneut prüfen'"></button>
     </div>
   </section>
 
@@ -670,10 +701,16 @@
         <template x-for="k in (cols ? 4 : 2)" :key="k"><div class="card skel"><i></i><i></i><i></i><i></i></div></template>
       </div>
 
+      <!-- Tag nicht geladen: keine Felder zeigen, sonst würde Getipptes den echten Eintrag überschreiben -->
+      <div x-show="loadError" x-cloak class="card load-err" role="alert">
+        <p>Dieser Tag konnte nicht geladen werden. Bitte prüfe deine Verbindung.</p>
+        <button @click="loadEntry()" type="button" class="btn">Erneut versuchen</button>
+      </div>
+
       <!-- Am Rechner stehen beide Routinen nebeneinander, sonst schaltet der Umschalter oben -->
       <div class="routines">
       <!-- Morgenroutine -->
-      <div x-show="!loadingEntry && (cols || part === 'morning')" class="stack fade-enter" data-part="morning">
+      <div x-show="!loadingEntry && !loadError && (cols || part === 'morning')" class="stack fade-enter" data-part="morning">
         <p class="col-head sun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Morgen <span x-show="entry.morning_done_at" class="dot sun" title="ausgefüllt"></span></p>
         <article class="card">
           <div class="card-head">
@@ -714,7 +751,7 @@
             </div>
           </div>
           <div class="area">
-            <textarea rows="2" maxlength="500" x-model="entry.affirmation" @input="queueSave()" class="field affirm" placeholder="Ich bin ruhig, klar und offen für das, was kommt." aria-label="Positive Affirmation"></textarea>
+            <textarea rows="2" maxlength="500" x-model="entry.affirmation" x-effect="entry.affirmation; grow($el)" @focus="grow($el)" @input="queueSave()" class="field affirm" placeholder="Ich bin ruhig, klar und offen für das, was kommt." aria-label="Positive Affirmation"></textarea>
           </div>
         </article>
         <!-- Kompliment, sobald alle Felder der Routine ausgefüllt sind -->
@@ -730,7 +767,7 @@
       </div>
 
       <!-- Abendroutine -->
-      <div x-show="!loadingEntry && (cols || part === 'evening')" x-cloak class="stack fade-enter" data-part="evening">
+      <div x-show="!loadingEntry && !loadError && (cols || part === 'evening')" x-cloak class="stack fade-enter" data-part="evening">
         <p class="col-head moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Abend <span x-show="entry.evening_done_at" class="dot moon" title="ausgefüllt"></span></p>
         <article class="card">
           <div class="card-head">
@@ -759,7 +796,7 @@
             </div>
           </div>
           <div class="area">
-            <textarea rows="3" maxlength="2000" x-model="entry.learned" @input="queueSave()" class="field" placeholder="…" aria-label="Gutes getan"></textarea>
+            <textarea rows="3" maxlength="2000" x-model="entry.learned" x-effect="entry.learned; grow($el)" @focus="grow($el)" @input="queueSave()" class="field" placeholder="…" aria-label="Gutes getan"></textarea>
           </div>
         </article>
 
@@ -779,7 +816,7 @@
 
           <div class="energy">
             <div class="top">Energie <span x-text="entry.energy ? energyLabels[entry.energy - 1] : 'noch offen'"></span></div>
-            <input type="range" min="1" max="5" step="1" :value="entry.energy ?? 3" @input="entry.energy = +$event.target.value; queueSave()" :class="entry.energy ? '' : 'unset'" aria-label="Energie">
+            <input type="range" min="1" max="5" step="1" :value="entry.energy ?? 3" @input="entry.energy = +$event.target.value; queueSave()" @click="tapEnergy($el)" @pointerup="tapEnergy($el)" :class="entry.energy ? '' : 'unset'" aria-label="Energie">
             <div class="scale"><span>leer</span><span>voller Energie</span></div>
           </div>
         </article>
@@ -906,14 +943,18 @@
       <div class="arch-head">
         <h2>Archiv</h2>
         <div class="seg small" role="group" aria-label="Ansicht">
-          <button @click="archiveMode = 'list'" :aria-pressed="archiveMode === 'list'" type="button">Liste</button>
-          <button @click="archiveMode = 'calendar'" :aria-pressed="archiveMode === 'calendar'" type="button">Kalender</button>
+          <button @click="archiveMode = 'list'; confirmDelete = null" :aria-pressed="archiveMode === 'list'" type="button">Liste</button>
+          <button @click="archiveMode = 'calendar'; confirmDelete = null" :aria-pressed="archiveMode === 'calendar'" type="button">Kalender</button>
         </div>
       </div>
 
       <div x-show="archiveLoading" x-cloak class="card skel list-skel" aria-busy="true" aria-label="Archiv wird geladen"><i></i><i></i><i></i><i></i><i></i></div>
 
-      <p x-show="!archiveLoading && archive.length === 0" class="empty">Noch keine Einträge. Dein erster wartet unter „Tagebuch“.</p>
+      <div x-show="archiveError && !archiveLoading" x-cloak class="card load-err" role="alert">
+        <p>Das Archiv konnte nicht geladen werden. Bitte prüfe deine Verbindung.</p>
+        <button @click="loadArchive()" type="button" class="btn">Erneut versuchen</button>
+      </div>
+      <p x-show="!archiveLoading && !archiveError && archive.length === 0" class="empty">Noch keine Einträge. Dein erster wartet unter „Tagebuch“.</p>
 
       <!-- Am Rechner: links Liste/Kalender, rechts Vorschau des gewählten Eintrags -->
       <div class="arch-grid">
@@ -946,7 +987,7 @@
                       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
                     </button>
                   </div>
-                  <div x-show="confirmDelete === e.id" x-cloak x-transition.opacity.duration.150ms @keydown.escape="confirmDelete = null"
+                  <div x-show="confirmDelete === e.id" x-cloak x-transition.opacity.duration.150ms
                        class="confirm" role="alertdialog" :aria-label="'Eintrag vom ' + shortDate(e.entry_date) + ' löschen?'">
                     Eintrag endgültig löschen?
                     <span>
@@ -962,13 +1003,13 @@
       </div>
 
       <!-- Kalender -->
-      <div x-show="!archiveLoading && archiveMode === 'calendar'" x-cloak class="card cal">
+      <div x-show="!archiveLoading && !archiveError && archiveMode === 'calendar'" x-cloak class="card cal">
         <div class="cal-head">
           <button @click="shiftMonth(-1)" class="icon-btn" type="button" aria-label="Vorheriger Monat">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           </button>
           <b x-text="monthLabel(calMonth)"></b>
-          <button @click="shiftMonth(1)" class="icon-btn" type="button" aria-label="Nächster Monat">
+          <button @click="shiftMonth(1)" :disabled="calMonth >= today().slice(0, 7)" class="icon-btn" type="button" aria-label="Nächster Monat">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
           </button>
         </div>
@@ -1006,40 +1047,40 @@
           <div>
             <div class="pv-head">
               <div>
-                <p class="eyebrow" x-text="weekday(pv().entry_date)"></p>
-                <h2 x-text="longDate(pv().entry_date) + ' ' + pv().entry_date.slice(0, 4)"></h2>
+                <p class="eyebrow" x-text="weekday(pvRow().entry_date)"></p>
+                <h2 x-text="longDate(pvRow().entry_date) + ' ' + pvRow().entry_date.slice(0, 4)"></h2>
               </div>
-              <button @click="goTo(pv().entry_date)" type="button" class="btn ghost">Bearbeiten</button>
+              <button @click="goTo(pvRow().entry_date)" type="button" class="btn ghost">Bearbeiten</button>
             </div>
 
             <div class="pv-sec sun">
               <p class="pv-t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Morgen</p>
-              <p x-show="!pv().morning_done_at" class="pv-empty">Nicht ausgefüllt.</p>
-              <template x-if="pv().gratitude?.length">
-                <div><h4>Dankbar für</h4><ol><template x-for="(t, i) in pv().gratitude" :key="i"><li x-text="t"></li></template></ol></div>
+              <p x-show="!pvRow().morning_done_at" class="pv-empty">Nicht ausgefüllt.</p>
+              <template x-if="pvRow().gratitude?.length">
+                <div><h4>Dankbar für</h4><ol><template x-for="(t, i) in pvRow().gratitude" :key="i"><li x-text="t"></li></template></ol></div>
               </template>
-              <template x-if="pv().great_day?.length">
-                <div><h4>Das macht den Tag großartig</h4><ol><template x-for="(t, i) in pv().great_day" :key="i"><li x-text="t"></li></template></ol></div>
+              <template x-if="pvRow().great_day?.length">
+                <div><h4>Das macht den Tag großartig</h4><ol><template x-for="(t, i) in pvRow().great_day" :key="i"><li x-text="t"></li></template></ol></div>
               </template>
-              <template x-if="pv().affirmation">
-                <div><h4>Affirmation</h4><p class="pv-v q" x-text="'„' + pv().affirmation + '“'"></p></div>
+              <template x-if="pvRow().affirmation">
+                <div><h4>Affirmation</h4><p class="pv-v q" x-text="'„' + pvRow().affirmation + '“'"></p></div>
               </template>
             </div>
 
             <div class="pv-sec moon">
               <p class="pv-t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Abend</p>
-              <p x-show="!pv().evening_done_at" class="pv-empty">Nicht ausgefüllt.</p>
-              <template x-if="pv().went_well?.length">
-                <div><h4>Lief gut</h4><ol><template x-for="(t, i) in pv().went_well" :key="i"><li x-text="t"></li></template></ol></div>
+              <p x-show="!pvRow().evening_done_at" class="pv-empty">Nicht ausgefüllt.</p>
+              <template x-if="pvRow().went_well?.length">
+                <div><h4>Lief gut</h4><ol><template x-for="(t, i) in pvRow().went_well" :key="i"><li x-text="t"></li></template></ol></div>
               </template>
-              <template x-if="pv().learned">
-                <div><h4>Gutes getan</h4><p class="pv-v" x-text="pv().learned"></p></div>
+              <template x-if="pvRow().learned">
+                <div><h4>Gutes getan</h4><p class="pv-v" x-text="pvRow().learned"></p></div>
               </template>
-              <div class="pv-chips" x-show="pv().mood || pv().energy || (drinksOn && (pv().drank_enough != null || pv().drank_alcohol)) || (tschickOn && pv().tschick != null)">
-                <span x-show="pv().mood"><span x-html="moodIcon(pv().mood)" style="display:contents"></span><span x-text="moods.find(m => m.value === pv().mood)?.label"></span></span>
-                <span x-show="pv().energy" x-text="'Energie: ' + energyLabels[(pv().energy || 1) - 1]"></span>
-                <span x-show="drinksOn && (pv().drank_enough != null || pv().drank_alcohol)" x-text="'Getrunken: ' + drinkLabel(pv())"></span>
-                <span x-show="tschickOn && pv().tschick != null" x-text="'Tschick: ' + tschickLabel(pv().tschick ?? 0)"></span>
+              <div class="pv-chips" x-show="pvRow().mood || pvRow().energy || (drinksOn && (pvRow().drank_enough != null || pvRow().drank_alcohol)) || (tschickOn && pvRow().tschick != null)">
+                <span x-show="pvRow().mood"><span x-html="moodIcon(pvRow().mood)" style="display:contents"></span><span x-text="moods.find(m => m.value === pvRow().mood)?.label"></span></span>
+                <span x-show="pvRow().energy" x-text="'Energie: ' + energyLabels[(pvRow().energy || 1) - 1]"></span>
+                <span x-show="drinksOn && (pvRow().drank_enough != null || pvRow().drank_alcohol)" x-text="'Getrunken: ' + drinkLabel(pvRow())"></span>
+                <span x-show="tschickOn && pvRow().tschick != null" x-text="'Tschick: ' + tschickLabel(pvRow().tschick ?? 0)"></span>
               </div>
             </div>
           </div>
@@ -1179,6 +1220,22 @@
   const padTo3 = a => [...(a || []), '', '', ''].slice(0, 3);
   const clean = a => a.map(s => s.trim()).filter(Boolean);
 
+  // Gespeicherte Felder eines Tages. Verglichen und gesendet werden nur Abweichungen vom Stand des Servers,
+  // damit zwei Geräte sich nicht gegenseitig ganze Tage überschreiben.
+  const PARTS = { morning: ['gratitude', 'great_day', 'affirmation'], evening: ['went_well', 'learned', 'mood', 'energy'] };
+  const FIELDS = [...PARTS.morning, ...PARTS.evening, 'tschick', 'tschick_tags', 'drank_enough', 'drank_alcohol'];
+  const norm = e => ({
+    gratitude: clean(e.gratitude || []), great_day: clean(e.great_day || []), affirmation: (e.affirmation || '').trim() || null,
+    went_well: clean(e.went_well || []), learned: (e.learned || '').trim() || null, mood: e.mood ?? null, energy: e.energy ?? null,
+    tschick: e.tschick ?? null, tschick_tags: [...(e.tschick_tags || [])], drank_enough: e.drank_enough ?? null, drank_alcohol: !!e.drank_alcohol,
+    morning_done_at: e.morning_done_at || null, evening_done_at: e.evening_done_at || null,
+  });
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const filled = v => Array.isArray(v) ? v.length > 0 : v !== null && v !== false;
+  const hasContent = row => { const n = norm(row); return FIELDS.some(f => filled(n[f])); };
+  // So lange gilt man noch als „am Schreiben“: dann kein automatischer Wechsel von Tag oder Tageszeit
+  const IDLE_MS = 30 * 60 * 1000;
+
   // Passwort gegen die Datenleck-Liste von HaveIBeenPwned prüfen. Nur die ersten 5 Zeichen des
   // SHA-1-Hashs verlassen den Browser, verglichen wird lokal. 0 auch, wenn der Dienst nicht erreichbar ist.
   async function pwnedCount(password) {
@@ -1195,7 +1252,8 @@
   function dailyMind() {
     return {
       sb: null,
-      view: 'loading',            // loading | config | auth | noaccess | app
+      view: 'loading',            // loading | config | auth | offline | noaccess | app
+      checking: false,            // Zugriffsprüfung läuft
       dark: document.documentElement.classList.contains('dark'),
       user: null,
 
@@ -1221,7 +1279,16 @@
       now: new Date(),
       date: toISO(new Date()),
       entry: emptyEntry(),
+      todayIso: toISO(new Date()), // heutiger Tag, wird um Mitternacht weitergestellt
+      followToday: true,          // „heute“ ist offen: nach Mitternacht mitwechseln
+      lastInput: 0, hiddenAt: 0,
       loadingEntry: false,
+      loadError: false,
+      base: norm({}),             // Stand des offenen Tags auf dem Server
+      drafts: {},                 // Datum → noch nicht gespeicherte Felder (Kopie in localStorage)
+      inflight: null,             // { date, patch } gerade unterwegs
+      acks: {},                   // Datum → Zahl bestätigter Speicherungen (erkennt veraltete Antworten)
+      unsent: false,              // letztes Speichern fehlgeschlagen
       saveState: 'idle',          // idle | pending | saving | saved | error
       celebrate: null,            // 'morning' | 'evening': Routine gerade eben abgeschlossen (Lob-Karte animiert)
       saveTimer: null,
@@ -1233,6 +1300,8 @@
       // Archiv
       archive: [],
       archiveLoading: false,
+      archiveLoaded: false,
+      archiveError: false,
       archiveMode: 'calendar',    // calendar | list – beim Öffnen immer Kalender
       confirmDelete: null,        // id des Eintrags mit offener Sicherheitsabfrage
       archSel: null,              // Datum des Eintrags in der Vorschau (nur Rechner)
@@ -1267,12 +1336,15 @@
       // ------------------------------------------------------------
       async init() {
         // Uhr (ohne Sekunden) alle 10 s aktualisieren
-        setInterval(() => { this.now = new Date(); }, 10000);
+        setInterval(() => { this.now = new Date(); this.checkDay(); }, 10000);
 
         if (SUPABASE_URL.includes('YOUR-PROJECT') || SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY')) {
           this.view = 'config';
           return;
         }
+        // Abgelaufener oder schon benutzter Link aus der E-Mail
+        const linkError = new URLSearchParams(location.hash.slice(1)).has('error');
+        if (linkError) history.replaceState(null, '', location.pathname);
         this.sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // Start-Wächter: Nach 8 s ohne Ansicht selbst nach der Sitzung fragen, hängt auch das → „Neu laden“
@@ -1294,7 +1366,17 @@
         colsMq.addEventListener('change', e => { this.cols = e.matches; });
         wideMq.addEventListener('change', e => { this.wide = e.matches; if (e.matches && this.view === 'app') this.loadArchive(); });
         window.addEventListener('keydown', e => this.onKey(e));
-        this.$watch('keysOpen', v => { if (v) this.$nextTick(() => this.$refs.keysClose.focus()); });
+        let keysFrom = null;
+        this.$watch('keysOpen', v => {
+          if (v) { keysFrom = document.activeElement; this.$nextTick(() => this.$refs.keysClose.focus()); }
+          else keysFrom?.focus?.();
+        });
+        // Löschabfrage: Fokus auf „Abbrechen“, damit Esc und Enter dort ankommen
+        this.$watch('confirmDelete', v => { if (v) this.$nextTick(() => [...document.querySelectorAll('.confirm .ghost')].find(b => b.offsetParent)?.focus({ preventScroll: true })); });
+        // Ausgeblendete Textfelder haben keine Höhe, daher nach dem Einblenden nachmessen (x-show blendet verzögert ein)
+        const growAll = () => setTimeout(() => document.querySelectorAll('textarea.field').forEach(grow), 30);
+        ['part', 'tab', 'cols', 'loadingEntry', 'view'].forEach(k => this.$watch(k, growAll));
+        window.addEventListener('resize', growAll);
         // Lob-Karte nur dann animieren, wenn die Routine gerade durch eine Eingabe komplett wurde (nicht beim Tageswechsel)
         ['morning', 'evening'].forEach(p => this.$watch(`complete('${p}')`, done => {
           if (!done || this.saveState !== 'pending') return;
@@ -1318,41 +1400,87 @@
           }
         });
 
-        const { data: { session } } = await this.sb.auth.getSession();
-        if (session && this.authMode !== 'recover') {
-          this.user = session.user;
-          await this.checkAccess();
-        } else if (this.authMode !== 'recover') {
-          this.view = 'auth';
+        await this.startSession();
+        if (linkError && this.view === 'auth' && this.authMode === 'login') {
+          this.switchAuth('reset');
+          this.auth.error = 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere hier einen neuen an.';
         }
 
         // Hell/Dunkel in einem anderen Tab (auch anderer Apps) gilt sofort auch hier
         window.addEventListener('storage', e => {
           if (e.key !== 'overall-theme' || !e.newValue) return;
           this.dark = e.newValue === 'dark';
-          document.documentElement.classList.toggle('dark', this.dark);
+          applyTheme(this.dark);
         });
 
-        // Beim Zurückkehren zur App (z. B. abends wieder geöffnet) passenden Bereich zeigen
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState !== 'visible' || this.view !== 'app') return;
+          if (document.visibilityState === 'hidden') { this.hiddenAt = Date.now(); if (this.hasDrafts()) this.save(); return; }
           this.now = new Date();
-          if (this.date === this.today()) this.part = autoPart();
+          if (this.view === 'offline') { this.retryStart(); return; }
+          if (this.view !== 'app') return;
+          if (!this.checkDay()) {
+            // Nach längerer Pause (z. B. abends wieder geöffnet) passenden Bereich zeigen, nie mitten im Schreiben
+            if (this.date === this.today() && Date.now() - Math.max(this.hiddenAt, this.lastInput) > IDLE_MS) this.part = autoPart();
+            this.loadEntry(!this.loadError);  // Änderungen von anderen Geräten holen
+          }
+          if (this.hasDrafts()) this.save();
+          if (this.wide || this.tab !== 'today') this.loadArchive();
           this.loadStreak();
         });
 
-        // Ungespeicherte Änderungen beim Verlassen sichern
-        window.addEventListener('online', () => { this.online = true; });
+        window.addEventListener('online', () => {
+          this.online = true;
+          if (this.view === 'offline') this.retryStart();
+          if (this.view !== 'app') return;
+          if (this.hasDrafts()) this.save();
+          if (this.loadError) this.loadEntry();
+          if (this.archiveError) this.loadArchive();
+        });
         window.addEventListener('offline', () => { this.online = false; });
-        window.addEventListener('beforeunload', () => { if (this.saveState === 'pending') this.save(); });
+        // Ungespeicherte Änderungen beim Verlassen sichern (Kopie liegt zusätzlich in localStorage)
+        window.addEventListener('pagehide', () => { if (this.hasDrafts()) this.save(); });
+        window.addEventListener('beforeunload', () => { if (this.hasDrafts()) this.save(); });
+      },
+
+      // Sitzung holen. Ohne Netz „Keine Verbindung“ zeigen statt Anmeldung oder „nicht freigeschaltet“
+      async startSession() {
+        let stored = false;
+        try { stored = !!localStorage.getItem(this.sb.auth.storageKey); } catch (_) {}
+        if (stored && !navigator.onLine) { this.view = 'offline'; return; }
+        const { data: { session }, error } = await this.sb.auth.getSession();
+        if (this.authMode === 'recover') return;
+        if (session) { this.user = session.user; await this.checkAccess(); }
+        else if (stored && error?.name === 'AuthRetryableFetchError') this.view = 'offline';
+        else this.view = 'auth';
+      },
+      async retryStart() {
+        if (this.checking) return;
+        this.checking = true;
+        try { await withTimeout(this.startSession(), 12000); }
+        catch (e) { console.error(e); }
+        this.checking = false;
+      },
+
+      // Neuer Tag: „heute“ weiterstellen und den offenen Tag mitnehmen, außer man schreibt gerade noch
+      checkDay() {
+        this.todayIso = toISO(new Date());
+        if (this.view !== 'app' || !this.followToday || this.date === this.todayIso || Date.now() - this.lastInput < IDLE_MS) return false;
+        this.part = autoPart();
+        this.openDay(this.todayIso);
+        return true;
       },
 
       reset() {
         this.user = null;
         this.menuOpen = false;
-        this.me = { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, admin: false };
-        this.entry = emptyEntry();
-        this.archive = [];
+        this.me = { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null };
+        clearTimeout(this.saveTimer);
+        this.drafts = {}; this.acks = {}; this.inflight = null; this.unsent = false; this.saveState = 'idle'; this.retryMs = 0;
+        this.date = this.today(); this.followToday = true; this.lastInput = 0;
+        this.entry = emptyEntry(); this.base = norm({});
+        this.loadingEntry = false; this.loadError = false;
+        this.archive = []; this.archiveLoaded = false; this.archiveError = false; this.archSel = null; this.confirmDelete = null;
+        this.tschickOn = false; this.drinksOn = false; this.keysOpen = false;
         this.tab = 'today';
         this.pushHint = false;
         this.streak = null;
@@ -1365,13 +1493,13 @@
 
       // Sync-Anzeige im Kontomenü (wie JobTracker)
       syncLevel() {
-        if (this.saveState === 'error') return 'error';
+        if (this.unsent) return 'error';
         if (!this.online || this.saveState === 'pending') return 'pending';
         return '';
       },
       syncText() {
         if (!this.online) return 'Offline';
-        if (this.saveState === 'error') return 'Speichern fehlgeschlagen';
+        if (this.unsent) return 'Speichern fehlgeschlagen';
         if (this.saveState === 'saving' || this.saveState === 'pending') return 'Speichert …';
         return this.lastSync ? 'Verbunden · zuletzt ' + this.lastSync.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : 'Verbunden';
       },
@@ -1404,24 +1532,39 @@
         };
       },
 
-      async checkAccess() {
+      // Läuft nie doppelt (Start und Auth-Ereignis rufen es beide auf)
+      checkAccess() {
+        if (!this.accessRun) this.accessRun = this.runCheckAccess().finally(() => { this.accessRun = null; });
+        return this.accessRun;
+      },
+      async runCheckAccess() {
+        const uid = this.user.id;
+        const busy = this.checking;
+        this.checking = true;
         this.loadMe().catch(e => console.error(e));
         let data = null, error = null;
         try { ({ data, error } = await withTimeout(this.sb.rpc('dailymind_is_member'), 10000)); }
-        catch (e) { console.error(e); if (this.view === 'auth') this.auth.error = 'Keine Verbindung. Bitte versuch es noch einmal.'; else this.bootStuck = true; return; }
-        if (error) { console.error(error); }
-        if (data === true) {
-          this.view = 'app';
-          if (this.restoreTab) { const t = this.restoreTab; this.restoreTab = null; t === 'archive' ? this.openArchive() : this.openProfile(); }
-          this.part = autoPart();
-          if (this.wide && this.tab === 'today') this.loadArchive();  // für Kalender und Monat in der Seitenleiste
-          this.checkPushHint();
-          this.loadTschickSetting();
-          this.loadStreak();
-          await this.loadEntry();
-        } else {
-          this.view = 'noaccess';
+        catch (e) { error = e; }
+        this.checking = busy;
+        if (this.user?.id !== uid) return;
+        if (error) {
+          console.error(error);
+          if (this.view === 'app') return;
+          if (this.view === 'auth') this.auth.error = 'Keine Verbindung. Bitte versuch es noch einmal.';
+          else this.view = 'offline';
+          return;
         }
+        if (data !== true) { this.view = 'noaccess'; return; }
+        try { this.drafts = JSON.parse(localStorage.getItem(this.draftKey())) || {}; } catch (_) { this.drafts = {}; }
+        this.view = 'app';
+        if (this.restoreTab) { const t = this.restoreTab; this.restoreTab = null; t === 'archive' ? this.openArchive() : this.openProfile(); }
+        this.part = autoPart();
+        if (this.wide && this.tab === 'today') this.loadArchive();  // für Kalender und Monat in der Seitenleiste
+        this.checkPushHint();
+        this.loadTschickSetting();
+        this.loadStreak();
+        if (this.hasDrafts()) this.save();  // Rest vom letzten Mal
+        await this.loadEntry();
       },
 
       // ------------------------------------------------------------
@@ -1452,8 +1595,8 @@
         try {
           if (!DailyMindPush.supported() || Notification.permission === 'denied' || localStorage.getItem('dailymind-push-hint') === 'off') return;
           if (await DailyMindPush.current()) return;
-          const { data } = await this.sb.from('dailymind_push_settings').select('morning_enabled, evening_enabled').maybeSingle();
-          this.pushHint = !!(data?.morning_enabled || data?.evening_enabled);
+          const { data } = await this.sb.from('dailymind_push_settings').select('morning_enabled, evening_enabled, streak_enabled').maybeSingle();
+          this.pushHint = !!(data?.morning_enabled || data?.evening_enabled || data?.streak_enabled);
         } catch (e) { console.error(e); }
       },
       async loadTschickSetting() {
@@ -1523,42 +1666,77 @@
         if (/email not confirmed/i.test(msg)) return 'Bitte bestätige zuerst deine E-Mail-Adresse.';
         if (/password should be at least/i.test(msg)) return 'Das Passwort ist zu kurz.';
         if (/rate limit/i.test(msg)) return 'Zu viele Versuche. Bitte warte einen Moment.';
+        if (/should be different/i.test(msg)) return 'Das neue Passwort muss sich vom alten unterscheiden.';
+        if (/failed to fetch|load failed|networkerror|timeout/i.test(msg)) return 'Keine Verbindung. Bitte versuch es noch einmal.';
         return msg;
       },
 
       async signOut() {
-        if (this.saveState === 'pending') await this.save();
-        await this.sb.auth.signOut();
+        if (this.hasDrafts()) {
+          await this.save();
+          if (this.hasDrafts() && !confirm('Dein letzter Text ist noch nicht gespeichert. Beim Abmelden geht er verloren. Trotzdem abmelden?')) return;
+        }
+        this.drafts = {};
+        this.storeDrafts();
+        // Erinnerungen gehören zum Konto: Push-Abo dieses Geräts mit abmelden
+        try {
+          if (await DailyMindPush.current()) {
+            localStorage.removeItem('dailymind-push-hint');
+            await withTimeout(DailyMindPush.disable(this.sb), 5000);
+          }
+        } catch (e) { console.error(e); }
+        let error = null;
+        try { ({ error } = await withTimeout(this.sb.auth.signOut(), 8000)); } catch (e) { error = e; }
+        if (error) {
+          // Server nicht erreichbar: Sitzung wenigstens auf diesem Gerät entfernen
+          try { localStorage.removeItem(this.sb.auth.storageKey); } catch (_) {}
+          this.reset();
+        }
       },
 
       // ------------------------------------------------------------
       // Eintrag laden und speichern
       // ------------------------------------------------------------
-      // Zeigt den Tag sofort aus dem Archiv-Cache (falls vorhanden) und holt ihn danach frisch.
-      // Ohne Cache erscheint ein Skelett. Hat man schon getippt, wird die Eingabe nicht überschrieben.
-      async loadEntry() {
-        const d = this.date;
-        const cached = this.archive.find(a => a.entry_date === d);
-        if (cached) { this.entry = this.toEntry(cached); this.loadingEntry = false; }
-        else this.loadingEntry = true;
-        if (this.saveState !== 'saving') this.saveState = 'idle';
-        const shown = this.entry;
-        let data = null, error = null;
-        try {
-          ({ data, error } = await withTimeout(this.sb
-            .from('dailymind_entries')
-            .select('*')
-            .eq('entry_date', d)
-            .maybeSingle(), 12000));
-        } catch (e) { error = e; }
-        if (d !== this.date) return;  // inzwischen anderer Tag gewählt
+      // Zeigt den Tag sofort aus dem Archiv-Cache (falls vorhanden) und holt ihn danach frisch, sonst Skelett.
+      // Ungespeichertes (drafts) liegt immer obenauf. refresh = Tag ist schon offen, nur abgleichen.
+      async loadEntry(refresh = false) {
+        const d = this.date, run = this.loadRun = (this.loadRun || 0) + 1;
+        if (!refresh) {
+          this.loadError = false;
+          const cached = this.archive.find(a => a.entry_date === d);
+          this.showEntry(cached);
+          this.loadingEntry = !cached;
+          if (!this.hasDrafts()) this.saveState = 'idle';
+        }
+        let data, error, ack;
+        do {
+          ack = this.acks[d];
+          data = null; error = null;
+          try {
+            ({ data, error } = await withTimeout(this.sb
+              .from('dailymind_entries')
+              .select('*')
+              .eq('entry_date', d)
+              .maybeSingle(), 12000));
+          } catch (e) { error = e; }
+          if (run !== this.loadRun || d !== this.date || this.view !== 'app') return;  // inzwischen anderer Tag oder neuer Lauf
+        } while (!error && ack !== this.acks[d]);  // währenddessen gespeichert: Antwort ist veraltet
+        const first = this.loadingEntry;
         this.loadingEntry = false;
-        if (error) { console.error(error); if (!cached) this.saveState = 'error'; return; }  // mit Cache bleibt der Tag einfach sichtbar
+        if (error) { console.error(error); if (first) this.loadError = true; return; }  // mit Cache bleibt der Tag einfach sichtbar
         this.lastSync = new Date();
-        if (cached && (this.entry !== shown || this.saveState === 'pending' || this.saveState === 'saving')) return;
-        if (cached && data && data.updated_at === cached.updated_at) return;
-        this.entry = this.toEntry(data);
-        if (this.saveState !== 'saving') this.saveState = 'idle';
+        if (first) this.showEntry(data); else this.mergeEntry(data);
+      },
+      showEntry(row) {
+        this.base = norm(row || {});
+        this.entry = this.toEntry({ ...(row || {}), ...(this.drafts[this.date] || {}) });
+      },
+      // Stand vom Server übernehmen, ohne laufende Eingaben anzufassen
+      mergeEntry(row) {
+        const draft = this.drafts[this.date] || {}, fresh = this.toEntry(row), now = norm(this.entry);
+        this.base = norm(row || {});
+        for (const f of FIELDS) if (!(f in draft) && !same(now[f], this.base[f])) this.entry[f] = fresh[f];
+        for (const f of ['morning_done_at', 'evening_done_at']) this.entry[f] = f in draft ? draft[f] : this.base[f];
       },
       toEntry(data) {
         const e = data || {};
@@ -1570,58 +1748,96 @@
           went_well: padTo3(e.went_well),
           affirmation: e.affirmation || '',
           learned: e.learned || '',
-          tschick_tags: e.tschick_tags || [],
+          tschick_tags: [...(e.tschick_tags || [])],
           drank_alcohol: !!e.drank_alcohol,
         };
       },
 
+      draftKey() { return 'dailymind-draft:' + this.user?.id; },
+      hasDrafts() { return Object.keys(this.drafts).length > 0; },
+      storeDrafts() {
+        if (!this.user) return;
+        try { this.hasDrafts() ? localStorage.setItem(this.draftKey(), JSON.stringify(this.drafts)) : localStorage.removeItem(this.draftKey()); } catch (_) {}
+      },
+      // Abweichungen des offenen Tags vom Server merken (auch Felder, die gerade unterwegs sind)
+      syncDraft() {
+        const d = this.date, now = norm(this.entry), sent = this.inflight?.date === d ? this.inflight.patch : {}, patch = {};
+        for (const f of FIELDS) if (f in sent || !same(now[f], this.base[f])) patch[f] = now[f];
+        for (const [p, fields] of Object.entries(PARTS)) {
+          if (!fields.some(f => f in patch)) continue;
+          const k = p + '_done_at', done = fields.some(f => filled(now[f]));
+          if (done && (!this.base[k] || k in sent)) patch[k] = this.base[k] || this.drafts[d]?.[k] || sent[k] || new Date().toISOString();
+          if (!done && (this.base[k] || k in sent)) patch[k] = null;
+        }
+        if (Object.keys(patch).length) this.drafts[d] = patch; else delete this.drafts[d];
+        this.storeDrafts();
+      },
+
+      // Tipp auf die Mitte: Der Regler steht dort schon, der Browser meldet daher keine Änderung
+      tapEnergy(el) { if (!this.entry.energy) { this.entry.energy = +el.value; this.queueSave(); } },
+
       queueSave() {
-        this.saveState = 'pending';
+        this.lastInput = Date.now();
+        this.syncDraft();
         clearTimeout(this.saveTimer);
+        if (!this.hasDrafts()) { this.saveState = 'idle'; this.unsent = false; return; }
+        this.saveState = 'pending';
         this.saveTimer = setTimeout(() => this.save(), 900);
       },
 
-      async save() {
+      // Sendet alles Ungespeicherte, immer nur eine Anfrage zugleich (sonst könnte Altes Neues überholen)
+      save() {
         clearTimeout(this.saveTimer);
-        const e = this.entry;
-        const now = new Date().toISOString();
-        const morningFilled = clean(e.gratitude).length || clean(e.great_day).length || e.affirmation.trim();
-        const eveningFilled = clean(e.went_well).length || e.learned.trim() || e.mood || e.energy;
-
-        const row = {
-          user_id: this.user.id,
-          entry_date: this.date,
-          gratitude: clean(e.gratitude),
-          great_day: clean(e.great_day),
-          affirmation: e.affirmation.trim() || null,
-          went_well: clean(e.went_well),
-          learned: e.learned.trim() || null,
-          mood: e.mood,
-          energy: e.energy,
-          tschick: e.tschick,
-          tschick_tags: e.tschick_tags,
-          morning_done_at: morningFilled ? (e.morning_done_at || now) : null,
-          evening_done_at: eveningFilled ? (e.evening_done_at || now) : null,
-        };
-        // Spalten nur mitschicken, wenn TrinkTracking an ist (dann gibt es sie auch in der Datenbank)
-        if (this.drinksOn) { row.drank_enough = e.drank_enough; row.drank_alcohol = e.drank_alcohol; }
-
-        this.saveState = 'saving';
-        const { data, error } = await this.sb
-          .from('dailymind_entries')
-          .upsert(row, { onConflict: 'user_id,entry_date' })
-          .select('id, morning_done_at, evening_done_at, updated_at')
-          .single();
-        if (error) { console.error(error); this.saveState = 'error'; return; }
-        // Nur Metadaten übernehmen, damit laufende Eingaben nicht überschrieben werden
-        // (e ist der gespeicherte Tag, auch wenn inzwischen ein anderer offen ist)
-        Object.assign(e, data);
-        if (this.saveState === 'saving') this.saveState = 'saved';
+        if (!this.saveRun) this.saveRun = this.sendDrafts().catch(e => console.error(e)).finally(() => { this.saveRun = null; });
+        return this.saveRun;
+      },
+      async sendDrafts() {
+        const uid = this.user?.id;
+        let failed = false;
+        while (uid && !failed && this.hasDrafts()) {
+          for (const d of Object.keys(this.drafts)) {
+            if (!this.drafts[d]) continue;
+            const patch = JSON.parse(JSON.stringify(this.drafts[d]));
+            this.inflight = { date: d, patch };
+            this.saveState = 'saving';
+            const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 15000);
+            let data = null, error = null;
+            try {
+              ({ data, error } = await this.sb
+                .from('dailymind_entries')
+                .upsert({ user_id: uid, entry_date: d, ...patch }, { onConflict: 'user_id,entry_date' })
+                .select('*')
+                .abortSignal(abort.signal)
+                .single());
+            } catch (e) { error = e; }
+            clearTimeout(timer);
+            if (this.user?.id !== uid) return;
+            this.inflight = null;
+            if (error) { console.error(error); failed = true; continue; }
+            this.saved(d, patch, data);
+          }
+        }
+        this.unsent = failed;
+        if (!failed) { this.retryMs = 0; this.saveState = 'saved'; return; }
+        this.saveState = 'error';
+        this.retryMs = Math.min(60000, (this.retryMs || 2500) * 2);
+        clearTimeout(this.saveTimer);
+        this.saveTimer = setTimeout(() => this.save(), this.retryMs);
+      },
+      saved(d, patch, data) {
+        const draft = this.drafts[d];
+        if (draft) {
+          for (const f in patch) if (same(draft[f], patch[f])) delete draft[f];
+          if (!Object.keys(draft).length) delete this.drafts[d];
+        }
+        this.storeDrafts();
+        this.acks[d] = (this.acks[d] || 0) + 1;
         this.lastSync = new Date();
+        if (d === this.date && !this.loadingEntry && !this.loadError) this.mergeEntry(data);
         // Neu laden, wenn heute erstmals etwas zählt oder eine Reparatur offen ist (Morgen + Abend holt die Serie zurück)
         const repairing = this.streak && this.streak.repair && !this.streak.repaired && data.morning_done_at && data.evening_done_at;
         if ((data.morning_done_at || data.evening_done_at) && this.streak && (!this.streak.today_done || repairing)) this.loadStreak();
-        this.upsertArchive({ ...row, ...data });
+        this.upsertArchive(data);
       },
 
       // Sind alle Felder der Morgen- bzw. Abendroutine ausgefüllt?
@@ -1636,16 +1852,21 @@
       clockDate() { return this.now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); },
 
       saveStatus() {
-        return { idle: '', pending: 'Änderungen …', saving: 'Speichert …', saved: 'Gespeichert', error: 'Speichern fehlgeschlagen. Bitte prüfe deine Verbindung.' }[this.saveState];
+        return { idle: '', pending: 'Änderungen …', saving: 'Speichert …', saved: 'Gespeichert', error: 'Noch nicht gespeichert. Wird automatisch erneut versucht.' }[this.saveState];
       },
 
-      // Wechselt sofort; Offenes wird im Hintergrund gespeichert (save() liest Tag und Eintrag synchron)
+      // Wechselt sofort; Offenes wird im Hintergrund gespeichert
       goTo(iso) {
-        if (this.saveState === 'pending') this.save();
-        this.date = iso;
-        this.calMonth = iso.slice(0, 7);
         this.tab = 'today';
+        this.confirmDelete = null;
         window.scrollTo({ top: 0 });
+        return this.openDay(iso);
+      },
+      openDay(iso) {
+        if (this.hasDrafts()) this.save();
+        this.date = iso;
+        this.followToday = iso === this.today();
+        this.calMonth = iso.slice(0, 7);
         return this.loadEntry();
       },
       shiftDay(n) {
@@ -1656,9 +1877,10 @@
       },
 
       // Seitenwechsel (Segmente am Desktop, Leiste am Handy) scrollt nach oben
-      openToday() { this.tab = 'today'; window.scrollTo({ top: 0 }); },
+      openToday() { this.tab = 'today'; this.confirmDelete = null; window.scrollTo({ top: 0 }); },
       openProfile() {
-        if (this.saveState === 'pending') this.save();
+        if (this.hasDrafts()) this.save();
+        this.confirmDelete = null;
         this.tab = 'profile';
         window.scrollTo({ top: 0 });
         this.loadArchive();  // für die Monatsstatistik
@@ -1679,7 +1901,7 @@
       // Archiv
       // ------------------------------------------------------------
       async openArchive() {
-        if (this.saveState === 'pending') this.save();
+        if (this.hasDrafts()) this.save();
         this.tab = 'archive';
         window.scrollTo({ top: 0 });
         this.archiveMode = 'calendar';
@@ -1694,6 +1916,8 @@
         else this.goTo(iso);
       },
       pv() { return this.archSel ? this.archive.find(a => a.entry_date === this.archSel) || null : null; },
+      // Für die Vorschau nie null: Alpine wertet innere Ausdrücke beim Ausblenden noch einmal aus
+      pvRow() { return this.pv() || { entry_date: this.today() }; },
       // Archiv-Vorschau mit ←/→ durchblättern (Liste ist neueste zuerst)
       stepArchive(n) {
         if (!this.wide) return;
@@ -1708,8 +1932,10 @@
         if (this.view !== 'app') return;
         const k = e.key;
         // Strg/Cmd+S speichert sofort, auch mitten im Textfeld
-        if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 's') { e.preventDefault(); if (this.tab === 'today' && this.saveState === 'pending') this.save(); return; }
-        if (this.keysOpen) { if (k === 'Escape' || k === '?') { e.preventDefault(); this.keysOpen = false; } return; }
+        if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 's') { e.preventDefault(); if (this.hasDrafts()) this.save(); return; }
+        if (document.querySelector('dialog[open]')) return;  // Serien-Fenster hat eigene Tasten
+        if (this.keysOpen) { if (k === 'Escape' || k === '?') { e.preventDefault(); this.keysOpen = false; } else if (k === 'Tab') { e.preventDefault(); this.$refs.keysClose.focus(); } return; }
+        if (this.confirmDelete && k === 'Escape') { e.preventDefault(); this.confirmDelete = null; return; }
         if (e.target.closest?.('input, textarea, select, [contenteditable]')) { if (k === 'Escape') e.target.blur(); return; }
         if (e.ctrlKey || e.metaKey || e.altKey || this.menuOpen || this.confirmDelete) return;
         const act = {
@@ -1732,25 +1958,34 @@
         this.$nextTick(() => document.querySelector(`[data-part="${p}"] textarea`)?.focus());
       },
       async loadArchive() {
-        this.archiveLoading = this.archive.length === 0;
-        const { data, error } = await this.sb
-          .from('dailymind_entries')
-          .select('*')  // alle Felder, damit die Archiv-Vorschau am Rechner den ganzen Tag zeigt
-          .order('entry_date', { ascending: false })
-          .limit(1000);
+        this.archiveLoading = !this.archiveLoaded;
+        let data = null, error = null;
+        try {
+          ({ data, error } = await withTimeout(this.sb
+            .from('dailymind_entries')
+            .select('*')  // alle Felder, damit die Archiv-Vorschau am Rechner den ganzen Tag zeigt
+            .order('entry_date', { ascending: false })
+            .limit(1000), 15000));
+        } catch (e) { error = e; }
         this.archiveLoading = false;
-        if (error) { console.error(error); return; }
-        this.archive = data;
+        if (this.view !== 'app') return;
+        if (error) { console.error(error); this.archiveError = !this.archiveLoaded; return; }
+        this.archiveError = false;
+        this.archiveLoaded = true;
+        this.archive = data.filter(hasContent);  // wieder geleerte Tage zählen nicht
       },
       upsertArchive(row) {
-        if (!this.archive.length) return;
-        const i = this.archive.findIndex(a => a.entry_date === row.entry_date);
-        if (i >= 0) this.archive[i] = { ...this.archive[i], ...row };
-        else this.archive = [row, ...this.archive].sort((a, b) => b.entry_date.localeCompare(a.entry_date));
+        if (!this.archiveLoaded) return;
+        const rest = this.archive.filter(a => a.entry_date !== row.entry_date);
+        this.archive = hasContent(row) ? [row, ...rest].sort((a, b) => b.entry_date.localeCompare(a.entry_date)) : rest;
       },
       // Löscht genau diesen einen Eintrag. RLS lässt ohnehin nur eigene Zeilen zu.
       async deleteEntry(e) {
         this.deleting = true;
+        // Offene Änderungen an diesem Tag verwerfen, sonst legt das Speichern ihn wieder an
+        delete this.drafts[e.entry_date];
+        this.storeDrafts();
+        if (this.saveRun) await this.saveRun;
         const { data, error } = await this.sb
           .from('dailymind_entries')
           .delete()
@@ -1763,7 +1998,7 @@
         this.archive = this.archive.filter(a => a.id !== e.id);
         if (this.archSel === e.entry_date) this.archSel = this.archive[0]?.entry_date || null;
         // Ist der Tag gerade im Tagebuch geöffnet, dort ebenfalls leeren
-        if (this.date === e.entry_date) { this.entry = emptyEntry(); this.saveState = 'idle'; }
+        if (this.date === e.entry_date) { this.entry = emptyEntry(); this.base = norm({}); this.saveState = 'idle'; }
       },
       archiveByMonth() {
         const groups = [];
@@ -1805,7 +2040,7 @@
       // ------------------------------------------------------------
       // Darstellung
       // ------------------------------------------------------------
-      today: () => toISO(new Date()),
+      today() { return this.todayIso; },
       weekday: s => fmt(s, { weekday: 'long' }),
       longDate: s => fmt(s, { day: 'numeric', month: 'long' }),
       shortDate: s => fmt(s, { weekday: 'short', day: 'numeric', month: 'long' }),
@@ -1814,7 +2049,7 @@
 
       toggleTheme() {
         this.dark = !this.dark;
-        document.documentElement.classList.toggle('dark', this.dark);
+        applyTheme(this.dark);
         try { localStorage.setItem('overall-theme', this.dark ? 'dark' : 'light'); } catch (_) {}
       },
     };
