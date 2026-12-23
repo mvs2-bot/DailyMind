@@ -358,14 +358,6 @@
     /* Routine vollständig: Häkchen statt Punkt */
     .ic.full { width: 14px; height: 14px; stroke-width: 2.6; } .ic.full.sun { color: var(--sun); } .ic.full.moon { color: var(--moon); }
 
-    /* Vorhaben vom Morgen (Abend am Handy) */
-    .plan-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 15px; color: var(--ink); }
-    .plan-row + .plan-row { border-top: 1px solid var(--sep); }
-    .plan-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    .plan-row .btn { flex: none; gap: 5px; font-size: 13px; }
-    .plan-row .btn:disabled { opacity: 1; background: var(--moon-soft); color: var(--moon); }
-    .plan h3 { margin-bottom: 6px; }
-
     /* Notiz und Stern */
     .note-card { margin-top: 12px; }
     .star-btn { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; min-height: 34px; padding: 5px 12px; border: 0; border-radius: 999px; background: var(--well); font-size: 13px; font-weight: 500; color: var(--text); transition: background .15s, color .15s; }
@@ -912,18 +904,6 @@
       <!-- Abendroutine -->
       <div x-show="!loadingEntry && !loadError && (cols || part === 'evening')" x-cloak class="stack fade-enter" data-part="evening">
         <p class="col-head moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Abend <span x-show="entry.evening_done_at && !complete('evening')" class="dot moon" title="begonnen"></span><svg x-show="complete('evening')" x-cloak class="ic full moon" viewBox="0 0 24 24" role="img" aria-label="vollständig"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></p>
-        <!-- Nur Handy: Morgen steht dort nicht daneben. Ein Tipp übernimmt das Vorhaben in „Was lief heute gut?“ -->
-        <article x-show="!cols && plans().length" class="card plan">
-          <h3>Das hattest du dir vorgenommen</h3>
-          <template x-for="(t, i) in plans()" :key="i">
-            <div class="plan-row">
-              <span x-text="t"></span>
-              <button type="button" x-show="planDone(t) || entry.went_well.some(x => !x.trim())" @click="takePlan(t)" :disabled="planDone(t)" class="btn ghost" :aria-label="planDone(t) ? t + ' ist übernommen' : t + ' hat geklappt, bei „Was lief heute gut?“ eintragen'">
-                <svg x-show="planDone(t)" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span x-text="planDone(t) ? 'Notiert' : 'Geklappt'"></span>
-              </button>
-            </div>
-          </template>
-        </article>
         <article class="card">
           <div class="card-head">
             <span class="badge-ic moon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
@@ -2580,16 +2560,6 @@
           if (out.length === 2) break;
         }
         return out;
-      },
-
-      // Vorhaben vom Morgen am Abend abhaken
-      plans() { return clean(this.entry.great_day); },
-      planDone(t) { return this.entry.went_well.some(x => x.trim() === t); },
-      takePlan(t) {
-        const i = this.entry.went_well.findIndex(x => !x.trim());
-        if (i < 0 || this.planDone(t)) return;
-        this.entry.went_well[i] = t;
-        this.queueSave();
       },
 
       // Schreibanstoß im leeren Feld, wechselt täglich (IDEEN in sprueche.js)

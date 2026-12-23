@@ -70,7 +70,6 @@ Ein Eintrag pro User und Tag (`unique (user_id, entry_date)`):
 
 - „Was sonst noch war“ ist eine freie Notiz zum Tag. Der Stern daneben markiert Lieblingstage, das Archiv filtert danach.
 - Leere Felder zeigen täglich wechselnde Schreibanstöße (`IDEEN` in `sprueche.js`).
-- Am Handy stehen abends die Vorhaben vom Morgen oben. „Geklappt“ übernimmt sie in „Was lief heute gut?“.
 - Unter dem Tagebuch (am Rechner in der Seitenleiste) erinnern bis zu zwei Einträge an denselben Tag vor Jahren,
   Monaten oder einer Woche.
 - „Tagebuch exportieren“ (Profil bzw. Kontomenü) sichert alle Einträge als lesbare Textdatei.
